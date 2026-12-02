@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "PDedalo",
+  "version": "0.2.1",
+  "description": "Convierte DOCX e imágenes a PDF, organiza, extrae y numera páginas y une PDF en tu dispositivo",
+  "icons": {
+    "16": "assets/icons/icon-16.png",
+    "32": "assets/icons/icon-32.png",
+    "48": "assets/icons/icon-48.png",
+    "128": "assets/icons/icon-128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "PDedalo",
+    "default_icon": {
+      "16": "assets/icons/icon-16.png",
+      "32": "assets/icons/icon-32.png",
+      "48": "assets/icons/icon-48.png",
+      "128": "assets/icons/icon-128.png"
+    }
+  },
+  "permissions": ["storage"],
+  "background": { "service_worker": "js/handoff.js", "type": "module" },
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data: blob:; font-src data: blob:; connect-src 'none'; object-src 'none'; frame-src 'self'; base-uri 'none'; form-action 'none'; worker-src 'none';"
+  }
+}

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Conversión por lotes · PDedalo</title><link rel="stylesheet" href="../styles.css"></head>
+<body><main>
+  <header class="popup-header"><span class="brand-mark" aria-hidden="true"></span><div class="brand-name"><h1>PDedalo</h1><span>DOCX → PDF</span></div><button class="theme-toggle" type="button" data-theme-toggle aria-label="Cambiar tema"><span class="theme-moon" aria-hidden="true">☾</span><span class="theme-sun" aria-hidden="true">☀</span></button></header>
+  <nav class="card tools-menu tools-menu-wide" data-tools-menu aria-labelledby="tools-title">
+    <h2 id="tools-title">Herramientas</h2>
+  </nav>
+  <section class="card" aria-labelledby="queue-title">
+  <h2 id="queue-title" data-text="title"></h2>
+  <p class="notice" data-text="notice"></p>
+  <input id="files" type="file" accept=".docx" multiple hidden disabled>
+  <button id="drop-zone" class="batch-drop" type="button" aria-describedby="drop-help" disabled>
+    <span class="icon-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 19h16"/></svg></span>
+    <span><strong data-text="drop"></strong><span id="drop-help" class="technical" data-text="select"></span></span>
+  </button>
+  <div class="actions">
+    <button id="start" class="primary" data-text="start" disabled></button>
+    <button id="cancel" data-text="cancel" disabled></button>
+    <button id="download" data-text="download" disabled></button>
+  </div>
+  <p id="status" class="state" role="status"></p>
+  <progress id="progress" aria-label="Progreso del lote" hidden></progress>
+  <ul id="batch-warnings" class="notice" aria-label="Avisos generales de conversión" hidden></ul>
+  <ol id="results" class="queue"></ol>
+  </section>
+  <section class="card" aria-labelledby="batch-preview-title">
+  <h2 id="batch-preview-title" data-text="preview"></h2>
+  <iframe id="preview" src="../preview.html" title="Motor de representación" referrerpolicy="no-referrer"></iframe>
+  </section>
+</main><script src="../lib/jszip/vendor.js"></script><script type="module" src="batch.js"></script><script type="module" src="../js/theme.js"></script><script type="module" src="../js/tools-menu.js"></script></body>
+</html>

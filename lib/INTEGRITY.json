@@ -1,0 +1,71 @@
+{
+  "measuredOn": "2026-11-07",
+  "note": "SHA-256 de los bundles instalados y del original de JSZip; no validación de firmas del publicador.",
+  "packages": [
+    {
+      "name": "docx-preview",
+      "version": "0.4.1",
+      "file": "lib/docx-preview/vendor.js",
+      "originalFile": "dist/docx-preview.js",
+      "licenseFile": "lib/docx-preview/LICENSE",
+      "tarball": "https://registry.npmjs.org/docx-preview/-/docx-preview-0.4.1.tgz",
+      "sha256": "f145f6e2d8da2eb15ef99211512df48d164938e46d2abdc7d9a5b281ed7ee307"
+    },
+    {
+      "name": "html2canvas",
+      "version": "1.4.1",
+      "file": "lib/html2canvas/vendor.js",
+      "originalFile": "dist/html2canvas.js",
+      "licenseFile": "lib/html2canvas/LICENSE",
+      "tarball": "https://registry.npmjs.org/html2canvas/-/html2canvas-1.4.1.tgz",
+      "sha256": "01c5b468ffa0427e535e3019165d2efd2489650ec9cf1379d6ab79fdbf75736b"
+    },
+    {
+      "name": "jspdf",
+      "version": "4.2.1",
+      "file": "lib/jspdf/vendor.js",
+      "originalFile": "dist/jspdf.umd.js",
+      "licenseFile": "lib/jspdf/LICENSE",
+      "tarball": "https://registry.npmjs.org/jspdf/-/jspdf-4.2.1.tgz",
+      "sha256": "c75a285514652d5a75f0813a6bb5e6d447d7bec2308a9f68cc95584fa5bf68a1"
+    },
+    {
+      "name": "jszip",
+      "version": "3.10.2",
+      "file": "lib/jszip/vendor.js",
+      "originalFile": "dist/jszip.js",
+      "licenseFile": "lib/jszip/LICENSE.markdown",
+      "tarball": "https://registry.npmjs.org/jszip/-/jszip-3.10.2.tgz",
+      "originalSha256": "fa62224aa46f5aa78b9449aa8d6d46d914f8a7cce80bc65c635359f7a2f8ffd7",
+      "sha256": "851287b28eb4753999ca78b09088bfd10dc57ec91cfecb84661a675c39230a47",
+      "patch": "tools/patch-jszip.mjs"
+    },
+    {
+      "name": "pdf-lib",
+      "version": "1.17.1",
+      "file": "lib/pdf-lib/vendor.js",
+      "originalFile": "dist/pdf-lib.min.js",
+      "licenseFile": "lib/pdf-lib/LICENSE.md",
+      "tarball": "https://registry.npmjs.org/pdf-lib/-/pdf-lib-1.17.1.tgz",
+      "sha256": "0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f"
+    },
+    {
+      "name": "pdfjs-dist",
+      "version": "6.5.438",
+      "file": "lib/pdfjs/pdf.mjs",
+      "originalFile": "build/pdf.min.mjs",
+      "licenseFile": "lib/pdfjs/LICENSE",
+      "tarball": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-6.5.438.tgz",
+      "sha256": "3a88402882cfa3e7e72c2c9b5149f52f0f88baf1c5b62aa11a41abdbc2072440"
+    },
+    {
+      "name": "pdfjs-dist-worker",
+      "version": "6.5.438",
+      "file": "lib/pdfjs/pdf.worker.mjs",
+      "originalFile": "build/pdf.worker.min.mjs",
+      "licenseFile": "lib/pdfjs/LICENSE",
+      "tarball": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-6.5.438.tgz",
+      "sha256": "1e64c8240e54735ec5913b37acd5134747799cb8c6bb3777c70adbc01232d2aa"
+    }
+  ]
+}

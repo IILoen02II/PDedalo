@@ -1,0 +1,37 @@
+# Credentials and local settings
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+.npmrc
+.netrc
+.git-credentials
+.aws/
+.codex/
+.agents/
+.vscode/
+.idea/
+
+# Local artifacts
+node_modules/
+.build/
+license.local.json
+# Notas internas de continuidad; contienen rutas locales
+CONTEXTO_PROYECTO.md
+coverage/
+*.log
+*.tmp
+*.swp
+*.tgz
+*.zip
+Thumbs.db
+.DS_Store
+
+# Personal documents; only synthetic fixtures belong in the repository
+*.doc
+*.docx
+*.pdf
+!tests/fixtures/*-sintetico.docx
+!tests/fixtures/*-sintetico.pdf

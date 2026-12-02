@@ -1,0 +1,16 @@
+html, body { margin: 0; background: #eee; }
+#document { overflow: visible; }
+@media screen { #document .docx-wrapper { min-inline-size: max-content; } }
+.pagination-probe { position: absolute; inset: 0 0 auto; visibility: hidden; }
+/* El motor usa overflow:hidden. Lo hacemos visible para evidenciar recortes. */
+#document section.docx { overflow: visible !important; box-shadow: none; }
+#document a { pointer-events: none; cursor: default; }
+@media print {
+  html, body { background: white; margin: 0; }
+  /* Un bloque anterior a la primera hoja con nombre crea una hoja inicial vacía. */
+  #document-styles { display: none; }
+  .docx-wrapper { padding: 0 !important; background: white !important; display: block !important; }
+  #document .docx-wrapper > section.docx { margin: 0 !important; box-shadow: none !important; break-after: page; break-inside: avoid; }
+  #document .docx-wrapper > section.docx:last-child { break-after: auto; }
+  /* @page y page: se añaden por página, usando sus dimensiones nominales. */
+}

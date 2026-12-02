@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PDedalo</title><link rel="stylesheet" href="styles.css"></head>
+<body class="popup">
+<main class="popup-card">
+  <header class="popup-header">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <div class="brand-name"><h1>PDedalo</h1><span>Herramientas PDF</span></div>
+    <button class="theme-toggle" data-theme-toggle type="button" aria-label="Cambiar tema">
+      <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15a8 8 0 0 1-11-11 8 8 0 1 0 11 11Z"/></svg>
+      <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></svg>
+    </button>
+  </header>
+  <nav id="popup-tools" class="tools-menu" data-tools-menu aria-labelledby="popup-tools-title">
+    <h2 id="popup-tools-title">Herramientas</h2>
+    <a id="popup-open-home" class="popup-link" href="tool.html" target="_blank" rel="noopener">Abrir PDedalo en una pestaña nueva ↗</a>
+  </nav>
+  <section id="conversion-view" aria-labelledby="popup-docx-title" hidden>
+    <button id="popup-back" type="button">← Volver al menú</button>
+    <h2 id="popup-docx-title">DOCX a PDF</h2>
+    <input id="popup-file" type="file" accept=".docx" multiple hidden>
+    <button id="drop-zone" type="button" class="popup-drop">
+      <span class="icon-box upload-initial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 19h16"/></svg></span>
+      <strong class="upload-initial">Elige archivos DOCX</strong><span class="upload-initial upload-hint">También puedes arrastrarlos aquí</span>
+      <span class="upload-more" hidden>+ Añadir archivos</span>
+    </button>
+    <ul id="popup-files" class="queue popup-files" aria-label="Documentos seleccionados" hidden></ul>
+    <p id="popup-status" class="state" role="status" hidden></p>
+    <ul id="popup-errors" class="notice" hidden></ul>
+    <ul id="popup-warnings" class="notice" aria-label="Avisos de conversión" hidden></ul>
+    <button id="popup-convert" class="primary popup-wide" type="button" disabled>Convertir a PDF</button>
+    <button id="popup-download" class="primary popup-wide" type="button" hidden>Descargar PDF</button>
+    <a id="popup-preview" class="popup-link" href="tool.html#single-title" target="_blank" rel="noopener">Abrir conversión en una pestaña nueva ↗</a>
+    <p class="popup-note">Mantén esta ventana abierta hasta descargar</p>
+  </section>
+  <section id="popup-images-view" aria-labelledby="compose-title" hidden>
+    <button id="popup-images-back" type="button">← Volver al menú</button>
+    <h2 id="compose-title">Imágenes a PDF</h2>
+    <input id="compose-files" type="file" multiple hidden aria-describedby="compose-limit">
+    <button id="compose-drop" type="button" class="popup-drop">
+      <span class="icon-box upload-initial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3z M3 17l5-5 4 4 3-3 6 5 M15 8h1"/></svg></span>
+      <strong class="upload-initial">Elige imágenes JPG o PNG</strong><span class="upload-initial upload-hint">También puedes arrastrarlas aquí</span>
+      <span class="upload-more" hidden>+ Añadir archivos</span>
+    </button>
+    <p id="compose-limit" class="popup-note"></p>
+    <p id="compose-status" class="state" role="status"></p>
+    <ul id="compose-errors" class="state" data-state="error" aria-live="polite" hidden></ul>
+    <section id="compose-selection" aria-labelledby="compose-selection-title" hidden>
+      <h3 id="compose-selection-title">Orden de las páginas</h3>
+      <p id="compose-order-help" class="popup-note" hidden>Arrastra o usa Subir y Bajar.</p>
+      <ol id="compose-list" class="compose-list"></ol>
+    </section>
+    <button id="compose-swap" type="button" hidden>Intercambiar orden</button>
+    <button id="compose-save" class="primary popup-wide" type="button" disabled>Convertir a PDF</button>
+    <p id="compose-new"><a id="popup-images-tab" class="popup-link" href="tool.html#imagenes" target="_blank" rel="noopener">Abrir en una pestaña nueva ↗</a></p>
+    <p class="popup-note">Mantén esta ventana abierta hasta descargar</p>
+  </section>
+  <iframe id="popup-engine" title="Motor local de conversión" src="preview.html" tabindex="-1" aria-hidden="true"></iframe>
+  <p class="popup-privacy">Tus archivos se procesan en este dispositivo.</p>
+</main>
+<script type="module" src="js/tools-menu.js"></script>
+<script src="lib/pdf-lib/vendor.js"></script>
+<script type="module" src="js/compose-ui.js"></script>
+<script type="module" src="js/popup.js"></script>
+<script type="module" src="js/theme.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PDedalo</title><link rel="stylesheet" href="styles.css"></head>
+<body><main>
+  <header class="page-header">
+    <div class="popup-header">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div class="brand-name"><h1>PDedalo</h1><span>Herramientas PDF</span></div>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Cambiar tema"><span class="theme-moon" aria-hidden="true">☾</span><span class="theme-sun" aria-hidden="true">☀</span></button>
+    </div>
+    <p data-text="privacy"></p>
+  </header>
+  <div data-workspace>
+  <nav id="main-tools" class="card tools-menu tools-menu-wide" data-tools-menu aria-labelledby="tools-title">
+    <h2 id="tools-title">Herramientas</h2>
+  </nav>
+  <section id="number-view" class="number-workspace" aria-label="Editor de páginas PDF" hidden>
+    <iframe id="number-editor" title="Numerar páginas" referrerpolicy="no-referrer"></iframe>
+  </section>
+  <section id="compose-view" class="number-workspace" aria-label="Componer PDF" hidden>
+    <iframe id="merge-editor" title="Unir PDF" referrerpolicy="no-referrer" hidden></iframe>
+    <iframe id="image-editor" title="Imágenes a PDF" referrerpolicy="no-referrer" hidden></iframe>
+  </section>
+  <div id="docx-view" hidden>
+  <section class="card" aria-labelledby="single-title">
+  <h2 id="single-title" tabindex="-1">Conversión individual</h2>
+  <p data-text="notice"></p>
+  <label for="file" data-text="select"></label>
+  <input id="file" type="file" aria-describedby="drop-help file-info" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple disabled>
+  <div id="drop-zone">
+    <p id="drop-help" data-text="dropHelp"></p>
+    <p id="drop-feedback" role="status"></p>
+  </div>
+  <p id="file-info"></p>
+  <ul id="received-files" class="queue popup-files" aria-label="Archivos recibidos" hidden></ul>
+  <button id="remove-file" type="button" hidden>Quitar archivo</button>
+  <button id="docx-batch" class="primary" type="button" hidden>Convertir en lotes</button>
+  <a id="docx-open-batch" class="button" href="batch/batch.html">Abrir conversión por lotes</a>
+  <div class="actions"><button id="render" class="primary" data-text="render" disabled></button><button id="download" data-text="download" disabled></button><button id="print" data-text="print" disabled></button></div>
+  <p id="status" class="state" role="status"></p>
+  <progress id="progress" hidden></progress>
+  <ul id="warnings" class="notice" hidden></ul>
+  <p id="metrics"></p>
+  <ul><li data-text="raster"></li><li data-text="printing"></li><li data-text="fidelity"></li></ul>
+  </section>
+  <section id="preview-panel" class="card preview-panel" aria-labelledby="preview-title" hidden inert>
+  <h2 id="preview-title" data-text="preview"></h2>
+  <p data-text="previewHelp"></p>
+  <iframe id="preview" src="preview.html" referrerpolicy="no-referrer"></iframe>
+  </section>
+  </div>
+  </div>
+</main><script type="module" src="js/ui.js"></script><script type="module" src="js/theme.js"></script><script type="module" src="js/tools-menu.js"></script></body></html>
