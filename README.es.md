@@ -73,4 +73,8 @@ Para un ZIP separado **PDedalo Beta** para probadores, usa `node tools/build-bet
 
 La versión 0.2.1 se está preparando para su envío a la tienda. Al actualizar desde una versión anterior, la extensión elimina localmente el registro antiguo de activación y conserva la preferencia de tema. Los [procedimientos de pruebas](docs/testing/README.md) cubren la instalación, la actualización, el uso sin conexión y la verificación del ZIP.
 
-El [índice de pruebas](docs/testing/README.md) enlaza los procedimientos actuales, los comandos reales y las evidencias históricas, sin convertir el cierre de fases anteriores en una garantía de compatibilidad universal. La [revisión para publicación](docs/testing/publication-review.md) recoge los hallazgos de privacidad del repositorio. El repositorio sigue privado hasta que su propietario revise el resultado; la publicación en Chrome Web Store sigue pendiente.
+El [índice de pruebas](docs/testing/README.md) enlaza los procedimientos actuales, los comandos reales y las evidencias históricas, sin convertir el cierre de fases anteriores en una garantía de compatibilidad universal. La [revisión para publicación](docs/testing/publication-review.md) recoge los hallazgos de privacidad del repositorio. La publicación en Chrome Web Store sigue pendiente.
+
+## Licencia
+
+El código de PDedalo está disponible bajo la [PolyForm Noncommercial License 1.0.0](LICENSE.md). Puedes usarlo, estudiarlo, modificarlo y compartirlo con cualquier fin no comercial. No se permite venderlo ni usarlo comercialmente. Las bibliotecas de `lib/` y las fuentes de `assets/` conservan sus propias licencias.

@@ -73,4 +73,8 @@ For a separate **PDedalo Beta** tester ZIP, use `node tools/build-beta.mjs`. See
 
 Version 0.2.1 is being prepared for store submission. Updating from an earlier version removes the obsolete activation record locally and preserves the theme preference. The [test procedures](docs/testing/README.md) cover installation, update, offline use and ZIP verification.
 
-The [testing index](docs/testing/README.md) links current procedures, actual test commands and historical evidence, without treating earlier phase closures as universal compatibility. The [publication review](docs/testing/publication-review.md) records repository privacy findings. The repository remains private pending its owner's review. Store publication is pending.
+The [testing index](docs/testing/README.md) links current procedures, actual test commands and historical evidence, without treating earlier phase closures as universal compatibility. The [publication review](docs/testing/publication-review.md) records repository privacy findings. Chrome Web Store publication is pending.
+
+## License
+
+PDedalo is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You may use, study, modify and share it for any noncommercial purpose. Selling it or using it commercially is not allowed. The bundled libraries in `lib/` and the fonts in `assets/` keep their own licenses.
