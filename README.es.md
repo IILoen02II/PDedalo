@@ -1,10 +1,20 @@
 <p align="center"><img src="docs/assets/pdedalo.png" alt="PDedalo" width="620"></p>
 
-[Read in English](README.md)
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/fdgpgnndlkkhkehokopdeaflejkdhai"><img src="https://img.shields.io/badge/Disponible_en-Chrome_Web_Store-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Disponible en Chrome Web Store"></a>
+</p>
 
-**PDedalo 0.2.1 — en preparación para Chrome Web Store.**
+<p align="center">
+  <img src="https://img.shields.io/badge/precio-gratis-2ea44f" alt="Gratis">
+  <img src="https://img.shields.io/badge/funciona-sin_conexi%C3%B3n-2ea44f" alt="Funciona sin conexión">
+  <a href="PRIVACY.md"><img src="https://img.shields.io/badge/datos_recopilados-ninguno-2ea44f" alt="Datos recopilados: ninguno"></a>
+</p>
 
-PDedalo es una extensión de Chrome para trabajar con archivos DOCX, PDF, JPG y PNG en tu dispositivo. Las seis herramientas son gratuitas y funcionan sin conexión, cuenta, clave ni créditos de uso.
+<p align="center"><a href="README.md">Read in English</a></p>
+
+PDedalo es una extensión de Chrome para trabajar con archivos DOCX, PDF, JPG y PNG **en tu dispositivo**. Las seis herramientas son gratuitas y funcionan sin conexión, sin cuenta y sin límites de uso.
+
+**[Instalar desde Chrome Web Store](https://chromewebstore.google.com/detail/fdgpgnndlkkhkehokopdeaflejkdhai)**
 
 ## Herramientas
 
@@ -19,9 +29,24 @@ PDedalo es una extensión de Chrome para trabajar con archivos DOCX, PDF, JPG y 
 
 Las imágenes se ajustan a páginas A4 sin recortes ni cambios de proporción. Consulta las [limitaciones conocidas](LIMITACIONES.md), los [límites de DOCX](js/config.js) y los [límites de PDF e imágenes](js/compose-config.js) para conocer los topes de tamaño, páginas, memoria y captura.
 
+## Privacidad
+
+**PDedalo no recopila ningún dato.** Tus archivos nunca salen de tu equipo:
+
+- Todo se procesa en memoria dentro de Chrome, con bibliotecas incluidas en la extensión.
+- La extensión no puede conectarse a internet: su política de seguridad bloquea toda conexión de red.
+- Sin cuentas, analíticas, cookies ni publicidad.
+- Solo guarda localmente tu preferencia de tema.
+
+Lee la [política de privacidad](PRIVACY.md) completa.
+
+## Reportar un problema o sugerir una mejora
+
+¿Algo no se convirtió bien o falta una función? [Abre un issue](https://github.com/IILoen02II/PDedalo/issues) y cuéntanos qué pasó. Si es posible, describe el tipo de documento y los pasos para reproducirlo. **No adjuntes documentos con información personal o confidencial.**
+
 ## Donaciones voluntarias
 
-Todas las funciones están disponibles para todos. Donar no desbloquea funciones ni da ventajas.
+Todas las funciones están disponibles para todos. Donar no desbloquea funciones ni da ventajas; solo ayuda a mantener el proyecto.
 
 **[Donar por PayPal](https://paypal.me/IILoenII)**
 
@@ -45,35 +70,27 @@ El DOCX se representa como HTML/CSS mediante docx-preview, no con el motor de di
 
 Consulta las [limitaciones conocidas](LIMITACIONES.md) para los límites técnicos y las características no admitidas.
 
-## Procesamiento local y dependencias
-
-Los documentos, las vistas previas, los PDF y los ZIP se procesan en memoria con bibliotecas locales. Las referencias externas del documento se filtran antes de representar. La aplicación no guarda su contenido de forma persistente ni lo registra en consola. La extensión guarda localmente tu preferencia de tema. Los archivos que se transfieren entre vistas permanecen en memoria. Chrome y el usuario administran los archivos descargados.
+## Dependencias
 
 Las dependencias incluidas son docx-preview 0.4.1, html2canvas 1.4.1, jsPDF 4.2.1, JSZip 3.10.2, PDF.js 6.5.438 y pdf-lib 1.17.1. Consulta las [bibliotecas y sus avisos de licencia](lib/README.md). Space Grotesk y Space Mono son locales e incluyen sus licencias; consulta los [recursos visuales](assets/README.md).
 
 La ejecución incluye un derivado reproducible de JSZip que rechaza callbacks de texto con un `TypeError` y conserva los callbacks de función. La distribución original queda fuera del paquete de ejecución. El [script del parche](tools/patch-jszip.mjs) verifica los hashes SHA-256 del original y del derivado contra [INTEGRITY.json](lib/INTEGRITY.json); el [script de restauración](tools/restore-vendor.ps1) obtiene la fuente fijada y aplica el parche.
 
-## Desarrollo e instalación local
+## Para colaboradores: instalación manual
 
-Estas instrucciones son para desarrolladores y probadores, no para instalar desde Chrome Web Store. Los scripts de empaquetado requieren Node.js, pero cargar una carpeta ya preparada no lo necesita.
+> Si solo quieres usar PDedalo, [instálalo desde Chrome Web Store](https://chromewebstore.google.com/detail/fdgpgnndlkkhkehokopdeaflejkdhai). Esta sección es para quien quiera modificar el código o probar cambios.
 
-Desde la raíz del proyecto:
+Los scripts de empaquetado requieren Node.js, pero cargar una carpeta ya preparada no lo necesita. Desde la raíz del proyecto:
 
 ```powershell
 node tools/build-extension.mjs distribution
 ```
 
-Usa la carpeta de salida que imprime el comando. La compilación usa los archivos del repositorio y funciona sin cuenta ni archivo de configuración.
+Usa la carpeta de salida que imprime el comando. Abre `chrome://extensions`, activa **Modo de desarrollador**, elige **Cargar descomprimida** y selecciona la carpeta generada que contiene `manifest.json`. Tras actualizar sus archivos, recarga la extensión y vuelve a abrir sus vistas. Desactiva la versión de la tienda mientras pruebas para no tener dos instalaciones activas.
 
-Abre `chrome://extensions`, activa **Modo de desarrollador**, elige **Cargar descomprimida** y selecciona la carpeta generada que contiene `manifest.json`. Tras actualizar sus archivos, recarga la extensión y vuelve a abrir sus vistas. No distribuyas el repositorio de trabajo ni mantengas dos instalaciones de prueba activas por accidente.
+Para un ZIP separado **PDedalo Beta** para probadores, usa `node tools/build-beta.mjs`. Consulta la [guía de instalación y actualización](tools/beta-guide.md) y la [lista para probadores](tools/beta-checklist.md). Para reproducir JSZip, usa `node tools/patch-jszip.mjs <dist/jszip.js-original> <archivo-de-salida>`.
 
-Para un ZIP separado **PDedalo Beta** para probadores, usa `node tools/build-beta.mjs`. Consulta la [guía de instalación y actualización](tools/beta-guide.md) y la [lista para probadores](tools/beta-checklist.md), en español. Para reproducir JSZip, usa `node tools/patch-jszip.mjs <dist/jszip.js-original> <archivo-de-salida>`.
-
-## Estado del proyecto y verificación
-
-La versión 0.2.1 se está preparando para su envío a la tienda. Al actualizar desde una versión anterior, la extensión elimina localmente el registro antiguo de activación y conserva la preferencia de tema. Los [procedimientos de pruebas](docs/testing/README.md) cubren la instalación, la actualización, el uso sin conexión y la verificación del ZIP.
-
-El [índice de pruebas](docs/testing/README.md) enlaza los procedimientos actuales, los comandos reales y las evidencias históricas, sin convertir el cierre de fases anteriores en una garantía de compatibilidad universal. La [revisión para publicación](docs/testing/publication-review.md) recoge los hallazgos de privacidad del repositorio. La publicación en Chrome Web Store sigue pendiente.
+El [índice de pruebas](docs/testing/README.md) enlaza los procedimientos actuales, los comandos reales y las evidencias históricas. La [revisión para publicación](docs/testing/publication-review.md) recoge los hallazgos de privacidad del repositorio.
 
 ## Licencia
 

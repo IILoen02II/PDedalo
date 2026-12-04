@@ -1,10 +1,20 @@
 <p align="center"><img src="docs/assets/pdedalo.png" alt="PDedalo" width="620"></p>
 
-[Leer en español](README.es.md)
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/fdgpgnndlkkhkehokopdeaflejkdhai"><img src="https://img.shields.io/badge/Available_in_the-Chrome_Web_Store-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Available in the Chrome Web Store"></a>
+</p>
 
-**PDedalo 0.2.1 — in preparation for Chrome Web Store.**
+<p align="center">
+  <img src="https://img.shields.io/badge/price-free-2ea44f" alt="Free">
+  <img src="https://img.shields.io/badge/works-offline-2ea44f" alt="Works offline">
+  <a href="PRIVACY.md"><img src="https://img.shields.io/badge/data_collected-none-2ea44f" alt="Data collected: none"></a>
+</p>
 
-PDedalo is a Chrome extension for working with DOCX, PDF, JPG and PNG files on your device. All six tools are free and work offline without an account, activation key or usage credits.
+<p align="center"><a href="README.es.md">Leer en español</a></p>
+
+PDedalo is a Chrome extension for working with DOCX, PDF, JPG and PNG files **on your device**. All six tools are free and work offline, with no account and no usage limits.
+
+**[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/fdgpgnndlkkhkehokopdeaflejkdhai)**
 
 ## Tools
 
@@ -19,9 +29,24 @@ PDedalo is a Chrome extension for working with DOCX, PDF, JPG and PNG files on y
 
 Images fit onto A4 pages without cropping or changing their proportions. [Known limitations](LIMITACIONES.md), [DOCX limits](js/config.js) and [PDF and image limits](js/compose-config.js) cover file size, pages, memory and capture.
 
+## Privacy
+
+**PDedalo collects no data.** Your files never leave your computer:
+
+- Everything is processed in memory inside Chrome, using libraries bundled with the extension.
+- The extension cannot connect to the internet: its security policy blocks all network connections.
+- No accounts, analytics, cookies or ads.
+- Only your theme preference is stored locally.
+
+Read the full [privacy policy](PRIVACY.md).
+
+## Report a problem or suggest an improvement
+
+Did something not convert correctly, or is a feature missing? [Open an issue](https://github.com/IILoen02II/PDedalo/issues) and tell us what happened. If you can, describe the type of document and the steps to reproduce it. **Do not attach documents containing personal or confidential information.**
+
 ## Voluntary donations
 
-All features are available to everyone. Donating does not unlock features or give donors any benefits.
+All features are available to everyone. Donating does not unlock features or give donors any benefits; it only helps keep the project going.
 
 **[Donate via PayPal](https://paypal.me/IILoenII)**
 
@@ -45,35 +70,27 @@ DOCX is rendered as HTML/CSS with docx-preview, rather than with Word's layout e
 
 See [known limitations](LIMITACIONES.md) for technical limits and unsupported features.
 
-## Local processing and dependencies
-
-Documents, previews, PDFs and ZIPs are processed in memory with local libraries. External document references are filtered before rendering. Document content is not stored persistently or logged by the application. The extension saves your theme preference locally. Files transferred between extension views stay in memory. Downloaded files are managed by Chrome and the user.
+## Dependencies
 
 Bundled dependencies are docx-preview 0.4.1, html2canvas 1.4.1, jsPDF 4.2.1, JSZip 3.10.2, PDF.js 6.5.438 and pdf-lib 1.17.1. See [libraries and license notices](lib/README.md). Space Grotesk and Space Mono are local, including their licenses; see [visual resources](assets/README.md).
 
 The runtime includes a reproducible JSZip derivative that rejects string callbacks with a `TypeError` while retaining function callbacks. The upstream distribution is excluded from runtime packaging. The [patch script](tools/patch-jszip.mjs) verifies original and derivative SHA-256 hashes against [INTEGRITY.json](lib/INTEGRITY.json); the [restore script](tools/restore-vendor.ps1) obtains the pinned source and applies the patch.
 
-## Development and local installation
+## For contributors: manual installation
 
-These are developer and tester instructions, not a Chrome Web Store installation. Node.js is required for packaging scripts, but not to load an already prepared extension folder.
+> If you just want to use PDedalo, [install it from the Chrome Web Store](https://chromewebstore.google.com/detail/fdgpgnndlkkhkehokopdeaflejkdhai). This section is for anyone who wants to modify the code or test changes.
 
-From the project root:
+Node.js is required for packaging scripts, but not to load an already prepared extension folder. From the project root:
 
 ```powershell
 node tools/build-extension.mjs distribution
 ```
 
-Use the output folder printed by the command. The build uses the files in the repository and needs no account or configuration file.
-
-Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the generated folder containing `manifest.json`. After updating its files, reload the extension and reopen its views. Do not distribute the working repository or keep two test installations active accidentally.
+Use the output folder printed by the command. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the generated folder containing `manifest.json`. After updating its files, reload the extension and reopen its views. Disable the store version while testing so you don't have two installations active.
 
 For a separate **PDedalo Beta** tester ZIP, use `node tools/build-beta.mjs`. See the Spanish [installation and update guide](tools/beta-guide.md) and [tester checklist](tools/beta-checklist.md). To reproduce JSZip, use `node tools/patch-jszip.mjs <original-dist/jszip.js> <output-file>`.
 
-## Project status and verification
-
-Version 0.2.1 is being prepared for store submission. Updating from an earlier version removes the obsolete activation record locally and preserves the theme preference. The [test procedures](docs/testing/README.md) cover installation, update, offline use and ZIP verification.
-
-The [testing index](docs/testing/README.md) links current procedures, actual test commands and historical evidence, without treating earlier phase closures as universal compatibility. The [publication review](docs/testing/publication-review.md) records repository privacy findings. Chrome Web Store publication is pending.
+The [testing index](docs/testing/README.md) links current procedures, actual test commands and historical evidence. The [publication review](docs/testing/publication-review.md) records repository privacy findings.
 
 ## License
 
