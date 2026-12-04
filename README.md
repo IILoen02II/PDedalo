@@ -16,6 +16,8 @@ PDedalo is a Chrome extension for working with DOCX, PDF, JPG and PNG files **on
 
 **[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/fdgpgnndlkkhkehokopdeaflejkdhai)**
 
+<p align="center"><img src="docs/assets/screenshots/1-popup.jpg" alt="PDedalo menu with the six tools" width="760"></p>
+
 ## Tools
 
 | Tool | What you can do |
@@ -28,6 +30,19 @@ PDedalo is a Chrome extension for working with DOCX, PDF, JPG and PNG files **on
 | Images to PDF | Convert up to 20 JPG or PNG files. Reorder or remove images before exporting. |
 
 Images fit onto A4 pages without cropping or changing their proportions. [Known limitations](LIMITACIONES.md), [DOCX limits](js/config.js) and [PDF and image limits](js/compose-config.js) cover file size, pages, memory and capture.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td><img src="docs/assets/screenshots/2-organizar.jpg" alt="Organize pages: PDF loaded and ready to edit"></td>
+    <td><img src="docs/assets/screenshots/3-organizar-miniaturas.jpg" alt="Organize pages: thumbnails with move, rotate and delete buttons"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/assets/screenshots/4-unir.jpg" alt="Merge PDFs: three files in output order"></td>
+    <td><img src="docs/assets/screenshots/5-imagenes.jpg" alt="Images to PDF: images in output order with thumbnails"></td>
+  </tr>
+</table>
 
 ## Privacy
 

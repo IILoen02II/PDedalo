@@ -16,6 +16,8 @@ PDedalo es una extensión de Chrome para trabajar con archivos DOCX, PDF, JPG y 
 
 **[Instalar desde Chrome Web Store](https://chromewebstore.google.com/detail/fdgpgnndlkkhkehokopdeaflejkdhai)**
 
+<p align="center"><img src="docs/assets/screenshots/1-popup.jpg" alt="Menú de PDedalo con las seis herramientas" width="760"></p>
+
 ## Herramientas
 
 | Herramienta | Qué puedes hacer |
@@ -28,6 +30,19 @@ PDedalo es una extensión de Chrome para trabajar con archivos DOCX, PDF, JPG y 
 | Imágenes a PDF | Convierte hasta 20 JPG o PNG. Reordena o quita imágenes antes de exportar. |
 
 Las imágenes se ajustan a páginas A4 sin recortes ni cambios de proporción. Consulta las [limitaciones conocidas](LIMITACIONES.md), los [límites de DOCX](js/config.js) y los [límites de PDF e imágenes](js/compose-config.js) para conocer los topes de tamaño, páginas, memoria y captura.
+
+## Capturas
+
+<table>
+  <tr>
+    <td><img src="docs/assets/screenshots/2-organizar.jpg" alt="Organizar páginas: PDF cargado y listo para editar"></td>
+    <td><img src="docs/assets/screenshots/3-organizar-miniaturas.jpg" alt="Organizar páginas: miniaturas con botones para subir, bajar, girar y eliminar"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/assets/screenshots/4-unir.jpg" alt="Unir PDF: tres archivos en orden de salida"></td>
+    <td><img src="docs/assets/screenshots/5-imagenes.jpg" alt="Imágenes a PDF: imágenes en orden de salida con miniaturas"></td>
+  </tr>
+</table>
 
 ## Privacidad
 
