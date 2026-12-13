@@ -35,3 +35,6 @@ Thumbs.db
 *.pdf
 !tests/fixtures/*-sintetico.docx
 !tests/fixtures/*-sintetico.pdf
+
+# Capturas para la ficha de Chrome Web Store
+store-screenshots/
