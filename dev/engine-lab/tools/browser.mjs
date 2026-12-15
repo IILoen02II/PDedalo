@@ -5,6 +5,18 @@ import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { createRequire } from 'node:module';
+import { normalizeDocx } from '../../../js/docx-normalize.js';
+
+// LAB_NORMALIZE=1 aplica js/docx-normalize.js a cada DOCX antes de convertirlo.
+const { JSZip } = createRequire(import.meta.url)('../../../tools/fixture-utils.cjs');
+async function load(input) {
+  const bytes = await readFile(input);
+  if (process.env.LAB_NORMALIZE !== '1') return { bytes };
+  const zip = await JSZip.loadAsync(bytes);
+  const applied = await normalizeDocx(zip);
+  return { bytes: await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }), applied };
+}
 
 const [ext, out, ...inputs] = process.argv.slice(2);
 await mkdir(out, { recursive: true });
@@ -57,7 +69,9 @@ try {
   console.log('estado', JSON.stringify(state), 'ms', report.wallInitMs);
   if (state?.ready) for (const input of inputs) {
     const name = path.basename(input);
-    const b64 = (await readFile(input)).toString('base64');
+    const { bytes, applied } = await load(input);
+    if (applied) console.log(JSON.stringify({ name, normalized: applied }));
+    const b64 = bytes.toString('base64');
     try {
       const r = await evaluate(sessionId, `labConvert(${JSON.stringify(b64)}, ${JSON.stringify(name)})`, Number(process.env.LAB_CONVERT ?? 300_000));
       await writeFile(path.join(out, name.replace(/\.docx$/i, '.pdf')), Buffer.from(r.pdf, 'base64'));

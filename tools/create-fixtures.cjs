@@ -100,6 +100,41 @@ async function save(name, zip) {
     'word/_rels/document.xml.rels':rels(relationship('image1','image','media/pixel.png')),
     'word/media/pixel.png':syntheticPng()
   }));
+  // Rasgos de una exportación de Google Docs que LibreOffice pagina distinto que Word:
+  // estilos de título con espaciado 0 más espaciado directo, títulos vacíos con keepNext
+  // y márgenes de celda con decimales que contradicen el estilo TableNormal.
+  const gdocsStyles = `<w:styles xmlns:w="${W}"><w:docDefaults><w:rPrDefault><w:rPr><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr/></w:pPrDefault></w:docDefaults>` +
+    '<w:style w:type="paragraph" w:styleId="Normal" w:default="1"><w:name w:val="normal"/></w:style>' +
+    [1, 2].map(n => `<w:style w:type="paragraph" w:styleId="Heading${n}"><w:name w:val="heading ${n}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext w:val="0"/><w:keepLines w:val="0"/><w:pageBreakBefore w:val="0"/><w:widowControl w:val="1"/><w:spacing w:after="0" w:before="0" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:b w:val="1"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:style>`).join('') +
+    '<w:style w:type="table" w:styleId="TableNormal" w:default="1"><w:name w:val="TableNormal"/><w:tblPr><w:tblCellMar><w:top w:w="100.0" w:type="dxa"/><w:left w:w="100.0" w:type="dxa"/><w:bottom w:w="100.0" w:type="dxa"/><w:right w:w="100.0" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>' +
+    '<w:style w:type="table" w:styleId="Table1"><w:basedOn w:val="TableNormal"/><w:tblPr><w:tblCellMar/></w:tblPr></w:style></w:styles>';
+  const gdocsSettings = `<w:settings xmlns:w="${W}"><w:defaultTabStop w:val="720"/><w:compat><w:compatSetting w:val="15" w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word"/></w:compat></w:settings>`;
+  const arial = '<w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/></w:rPr>';
+  const body = text => `<w:p><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/><w:jc w:val="both"/></w:pPr><w:r>${arial}<w:t xml:space="preserve">${text}</w:t></w:r></w:p>`;
+  const heading = (level, text, keep = false) => `<w:p><w:pPr><w:pStyle w:val="Heading${level}"/>${keep ? '<w:keepNext w:val="1"/>' : ''}<w:spacing w:after="${level === 1 ? 200 : 120}" w:before="${level === 1 ? 360 : 240}" w:line="276" w:lineRule="auto"/></w:pPr>${text ? `<w:r><w:t xml:space="preserve">${text}</w:t></w:r>` : ''}</w:p>`;
+  const cell = text => `<w:tc><w:tcPr><w:tcW w:w="4530.0" w:type="dxa"/><w:tcBorders><w:top w:val="single" w:sz="6" w:color="000000"/><w:left w:val="single" w:sz="6" w:color="000000"/><w:bottom w:val="single" w:sz="6" w:color="000000"/><w:right w:val="single" w:sz="6" w:color="000000"/></w:tcBorders><w:tcMar><w:top w:w="60.0" w:type="dxa"/><w:left w:w="100.0" w:type="dxa"/><w:bottom w:w="60.0" w:type="dxa"/><w:right w:w="100.0" w:type="dxa"/></w:tcMar></w:tcPr><w:p><w:pPr><w:spacing w:after="40" w:line="276" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="18"/></w:rPr><w:t>${text}</w:t></w:r></w:p></w:tc>`;
+  const gdocsTable = '<w:tbl><w:tblPr><w:tblStyle w:val="Table1"/><w:tblW w:w="9060.0" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="4530.0"/><w:gridCol w:w="4530.0"/></w:tblGrid>' +
+    // Filas 1-4 con altura mínima (Word le suma los márgenes de celda superior e inferior); 5-8 sin ella.
+    Array.from({ length: 8 }, (_, i) => `<w:tr>${i < 4 ? '<w:trPr><w:trHeight w:val="375" w:hRule="atLeast"/></w:trPr>' : ''}${cell(`FILA ${i + 1} A`)}${cell(`FILA ${i + 1} B`)}</w:tr>`).join('') + '</w:tbl>';
+  // Hoja 1: títulos y tabla. Hoja 2: cuerpo que deja sitio para un título vacío, pero no para el siguiente.
+  // Índice como lo exporta Google Docs: campo TOC con \t "Heading 1,1,..." dentro de un w:sdt.
+  const tocLine = (text, page, indent, first = false, last = false) => `<w:p><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9000"/></w:tabs><w:spacing w:before="60" w:lineRule="auto"/>${indent ? `<w:ind w:left="${indent}" w:firstLine="0"/>` : ''}</w:pPr>` +
+    (first ? '<w:r><w:fldChar w:fldCharType="begin"/><w:instrText xml:space="preserve"> TOC \\h \\u \\z \\t &quot;Heading 1,1,Heading 2,2,&quot;</w:instrText><w:fldChar w:fldCharType="separate"/></w:r>' : '') +
+    `<w:r><w:t xml:space="preserve">${text}</w:t><w:tab/><w:t>${page}</w:t></w:r>${last ? '<w:r><w:fldChar w:fldCharType="end"/></w:r>' : ''}</w:p>`;
+  const gdocsToc = '<w:sdt><w:sdtPr><w:docPartObj><w:docPartGallery w:val="Table of Contents"/><w:docPartUnique w:val="1"/></w:docPartObj></w:sdtPr><w:sdtContent>' +
+    tocLine('TITULO SINTETICO UNO', 2, 0, true) + tocLine('1.1 Subtitulo sintetico', 2, 360) + tocLine('1.2 Tabla sintetica', 2, 360) + tocLine('TITULO SINTETICO DOS', 3, 0, false, true) +
+    '</w:sdtContent></w:sdt><w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+  const gdocsBody = gdocsToc + heading(1, 'TITULO SINTETICO UNO') + heading(2, '1.1 Subtitulo sintetico') + body('Cuerpo sintetico tras el subtitulo.') +
+    heading(2, '1.2 Tabla sintetica') + gdocsTable + body('Cuerpo sintetico tras la tabla.') +
+    '<w:p><w:r><w:br w:type="page"/></w:r></w:p>' +
+    Array.from({ length: 33 }, (_, i) => body(`Linea sintetica ${i + 1}.`)).join('') +
+    heading(1, '', true) + heading(1, 'TITULO SINTETICO DOS') + body('Cuerpo sintetico final.');
+  await save('18-estilo-google-docs-sintetico.docx', makeZip(gdocsBody, section(), {
+    '[Content_Types].xml': '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/></Types>',
+    'word/_rels/document.xml.rels': rels(relationship('styles', 'styles', 'styles.xml') + relationship('settings', 'settings', 'settings.xml')),
+    'word/styles.xml': gdocsStyles,
+    'word/settings.xml': gdocsSettings
+  }));
   await save('07-fuente-ausente-sintetico.docx', makeZip('<w:p><w:r><w:rPr><w:rFonts w:ascii="FuenteSinteticaInexistenteXYZ" w:hAnsi="FuenteSinteticaInexistenteXYZ"/></w:rPr><w:t>Fuente ausente: áéíóú ñÑ.</w:t></w:r></w:p>'));
   const damaged = path.join(out, '08-danado-sintetico.docx');
   if (!fs.existsSync(damaged)) fs.writeFileSync(damaged, Buffer.from('PK\x03\x04ZIP truncado sintético'));
