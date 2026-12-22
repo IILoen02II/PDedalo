@@ -1,5 +1,5 @@
 // Operaciones sobre el PDF con pdf-lib. PDFLib se recibe por parámetro (global en el navegador, cargado en las pruebas).
-import { fromVisiblePoint, visibleBox } from './pdf-operations.js';
+import { dropForeignPages, fromVisiblePoint, visibleBox } from './pdf-operations.js';
 import { overlayLayout, placeStamp, signatureRect, STAMP_COLORS } from './apply-logic.js';
 import { APPLY_LIMITS } from './apply-config.js';
 
@@ -8,30 +8,6 @@ export function pageGeometry(page) {
   const rotation = ((Math.round(page.getRotation().angle / 90) * 90) % 360 + 360) % 360;
   const sideways = rotation === 90 || rotation === 270;
   return { box, rotation, width: sideways ? box.height : box.width, height: sideways ? box.width : box.height };
-}
-
-// copyPages arrastra el objeto de otra página si un enlace o marcador apunta a ella: el PDF mostraría
-// una sola página, pero el archivo conservaría el resto. Se vacían esas páginas y todo lo que ya no se alcanza.
-export function dropForeignPages(pdf, { PDFName, PDFNull, PDFRef, PDFDict, PDFArray, PDFStream }) {
-  const context = pdf.context;
-  const keep = new Set(pdf.getPages().map(page => page.ref.tag));
-  const pageName = PDFName.of('Page'), typeName = PDFName.of('Type');
-  for (const [ref, object] of context.enumerateIndirectObjects()) {
-    const dict = object instanceof PDFDict ? object : object instanceof PDFStream ? object.dict : null;
-    if (dict && dict.get(typeName) === pageName && !keep.has(ref.tag)) context.assign(ref, PDFNull);
-  }
-  const seen = new Set();
-  const stack = [];
-  const visit = object => {
-    if (object instanceof PDFRef) {
-      if (!seen.has(object.tag)) { seen.add(object.tag); stack.push(object); }
-    } else if (object instanceof PDFDict) for (const value of object.values()) visit(value);
-    else if (object instanceof PDFArray) for (let index = 0; index < object.size(); index++) visit(object.get(index));
-    else if (object instanceof PDFStream) visit(object.dict);
-  };
-  for (const root of [context.trailerInfo.Root, context.trailerInfo.Info, context.trailerInfo.Encrypt]) visit(root);
-  while (stack.length) visit(context.lookup(stack.pop()));
-  for (const [ref] of [...context.enumerateIndirectObjects()]) if (!seen.has(ref.tag)) context.delete(ref);
 }
 
 export async function splitPdf(pdf, group, PDFLib) {

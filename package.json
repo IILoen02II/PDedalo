@@ -1,7 +1,7 @@
 {
   "name": "dedalo",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.3.2",
   "type": "module",
   "scripts": { "test": "node --test", "fixtures": "node tools/create-fixtures.cjs" }
 }

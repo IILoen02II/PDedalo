@@ -61,3 +61,44 @@ export function fromVisiblePoint(box, rotation, x, y) {
     : rotation === 270 ? [y, height - x] : [x, y];
   return { x: box.x + offset[0], y: box.y + offset[1] };
 }
+
+// copyPages arrastra el objeto de otra página si un enlace, un marcador o un campo de formulario llega a ella:
+// el PDF mostraría solo las páginas elegidas, pero el archivo conservaría texto y datos de las demás.
+// Se vacían esas páginas, se sueltan los campos ajenos y se borra todo lo que ya no se alcanza.
+// Llamar después de añadir las páginas y de flush(), justo antes de save().
+export function dropForeignPages(pdf, { PDFName, PDFNull, PDFRef, PDFDict, PDFArray, PDFStream }) {
+  const context = pdf.context;
+  const keep = new Set(pdf.getPages().map(page => page.ref.tag));
+  const pageName = PDFName.of('Page'), typeName = PDFName.of('Type');
+  for (const [ref, object] of context.enumerateIndirectObjects()) {
+    const dict = object instanceof PDFDict ? object : object instanceof PDFStream ? object.dict : null;
+    if (dict && dict.get(typeName) === pageName && !keep.has(ref.tag)) context.assign(ref, PDFNull);
+  }
+  // Un campo padre enlaza con sus hijos de todas las páginas. La copia no tiene AcroForm: basta conservar el enlace
+  // de cada anotación hacia su padre, del que hereda el tipo y el valor.
+  const kids = PDFName.of('Kids'), parentName = PDFName.of('Parent');
+  for (const page of pdf.getPages()) {
+    const annots = page.node.Annots();
+    for (let index = 0; index < (annots?.size() ?? 0); index++) {
+      const climbed = new Set();
+      let field = context.lookup(annots.get(index));
+      while (field instanceof PDFDict && !climbed.has(field)) {
+        climbed.add(field);
+        field.delete(kids);
+        field = context.lookup(field.get(parentName));
+      }
+    }
+  }
+  const seen = new Set();
+  const stack = [];
+  const visit = object => {
+    if (object instanceof PDFRef) {
+      if (!seen.has(object.tag)) { seen.add(object.tag); stack.push(object); }
+    } else if (object instanceof PDFDict) for (const value of object.values()) visit(value);
+    else if (object instanceof PDFArray) for (let index = 0; index < object.size(); index++) visit(object.get(index));
+    else if (object instanceof PDFStream) visit(object.dict);
+  };
+  for (const root of [context.trailerInfo.Root, context.trailerInfo.Info, context.trailerInfo.Encrypt]) visit(root);
+  while (stack.length) visit(context.lookup(stack.pop()));
+  for (const [ref] of [...context.enumerateIndirectObjects()]) if (!seen.has(ref.tag)) context.delete(ref);
+}

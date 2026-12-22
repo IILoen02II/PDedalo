@@ -40,7 +40,7 @@ El derivado de JSZip retira la compilación de callbacks de texto. V8 con genera
 
 - Se admiten PDF de hasta 50 MB y 200 páginas. Los PDF con contraseña no se abren; el resultado no puede superar 100 MiB.
 - **PDF a imágenes** comprueba los límites antes de empezar (8 192 px por lado, 24 millones de píxeles por página, 500 millones en total) y nombra la página que no cabe. Si el PDF contiene imágenes escaneadas en JPEG 2000, JBIG2 o fax, o de más de 24 megapíxeles, **no se convierte**: PDF.js las omitiría sin avisar.
-- **Dividir** elimina del archivo de cada parte las páginas a las que solo llegaba un enlace o marcador, para que no quede texto de otras páginas.
+- **Dividir, Organizar, Extraer y Numerar** eliminan del archivo guardado las páginas excluidas aunque un enlace o un campo de formulario llegue a ellas, para que no quede texto ni datos ocultos. Los enlaces internos de una página a otra no funcionan en la copia (los enlaces web sí). Los formularios se copian con su aspecto, pero dejan de ser rellenables.
 - **Marca de agua**: el texto admite letras latinas, números y signos habituales (sin emojis ni otros alfabetos). Es un dibujo sobre la página: cualquiera puede quitarla con otra herramienta.
 - **Superposición**: el segundo PDF se ajusta sin deformarse y centrado; las anotaciones y formularios del segundo PDF no se copian. «Debajo» no se ve si la página original tiene un fondo opaco.
 - **Firma visual** solo coloca una imagen, en una página por guardado. **No es una firma digital** ni acredita identidad. Modificar un PDF ya firmado digitalmente invalida su firma.

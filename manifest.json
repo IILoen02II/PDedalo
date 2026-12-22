@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "PDedalo",
-  "version": "0.3.0",
+  "version": "0.3.2",
   "description": "Convierte DOCX e imágenes a PDF; organiza, divide, une, numera, marca y firma visualmente PDF, todo en tu dispositivo",
   "icons": {
     "16": "assets/icons/icon-16.png",

@@ -1,4 +1,4 @@
-import { fromVisiblePoint, numberLayout } from './pdf-operations.js';
+import { dropForeignPages, fromVisiblePoint, numberLayout } from './pdf-operations.js';
 
 export const normalizeRotation = angle => (angle % 360 + 360) % 360;
 
@@ -45,7 +45,8 @@ export function createPageOrder(rotations) {
   };
 }
 
-export async function savePageCopy(pdf, pages, { PDFDocument, degrees, StandardFonts, rgb }, numbering) {
+export async function savePageCopy(pdf, pages, PDFLib, numbering) {
+  const { PDFDocument, degrees, StandardFonts, rgb } = PDFLib;
   const copy = await PDFDocument.create();
   const copies = await copy.copyPages(pdf, pages.map(page => page.index));
   const font = numbering ? await copy.embedFont(StandardFonts.Helvetica) : null;
@@ -64,5 +65,7 @@ export async function savePageCopy(pdf, pages, { PDFDocument, degrees, StandardF
     }
     copy.addPage(page);
   }
+  await copy.flush();
+  dropForeignPages(copy, PDFLib);
   return copy.save();
 }

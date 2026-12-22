@@ -5,8 +5,9 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { imageName, imagePlan, overlayLayout, overlayPairs, partName, placeStamp, readStampOptions,
   signatureRect, clampPlacement, splitGroups, trimBounds } from '../js/apply-logic.js';
-import { dropForeignPages, overlayPdf, signPdf, splitPdf, unsupportedImages, watermarkPdf, pageGeometry } from '../js/apply-pdf.js';
+import { overlayPdf, signPdf, splitPdf, unsupportedImages, watermarkPdf, pageGeometry } from '../js/apply-pdf.js';
 import { fromVisiblePoint } from '../js/pdf-operations.js';
+import { savePageCopy } from '../js/page-order.js';
 const { syntheticPng } = createRequire(import.meta.url)('../tools/fixture-utils.cjs');
 // pdf-lib se carga en el mismo contexto que el código (como en el navegador): los arrays comparten Array.
 vm.runInThisContext(readFileSync(new URL('../lib/pdf-lib/vendor.js', import.meta.url), 'utf8'));
@@ -69,6 +70,56 @@ test('dividir: cada archivo trae sus páginas, conserva el giro y no arrastra p�
   const pagesLeft = [...out.context.enumerateIndirectObjects()].filter(([, object]) =>
     object.get?.(PDFLib.PDFName.of('Type')) === PDFLib.PDFName.of('Page'));
   assert.equal(pagesLeft.length, 1);
+});
+
+// Página 1 enlazada con la 2, y un formulario cuyo campo padre reúne datos de las páginas 1 y 3.
+async function linkedSample() {
+  const pdf = await sample(3);
+  const pages = pdf.getPages();
+  const link = pdf.context.obj({ Type: 'Annot', Subtype: 'Link', Rect: [0, 0, 50, 50], Dest: [pages[1].ref, 'Fit'] });
+  pages[0].node.set(PDFLib.PDFName.of('Annots'), pdf.context.obj([pdf.context.register(link)]));
+  for (const [name, value, page] of [['datos.nombre', 'VISIBLE-1', 0], ['datos.clave', 'SECRETO-3', 2]]) {
+    const field = pdf.getForm().createTextField(name);
+    field.setText(value);
+    field.addToPage(pages[page], { x: 20, y: 20, width: 90, height: 20 });
+  }
+  return PDFDocument.load(await pdf.save());
+}
+// Flujos decodificados y objetos: aquí aparecería tanto el texto dibujado como el valor de un campo.
+async function everything(bytes) {
+  const pdf = await PDFDocument.load(bytes);
+  return await allStreams(bytes) + [...pdf.context.enumerateIndirectObjects()]
+    .filter(([, object]) => !(object instanceof PDFLib.PDFRawStream)).map(([, object]) => object.toString()).join('\n');
+}
+const utf16 = value => Buffer.from(value, 'utf16le').swap16().toString('hex').toUpperCase();
+const holds = (content, value) => [value, hex(value), utf16(value)].some(form => content.includes(form));
+
+test('extraer, organizar, numerar y dividir: el archivo no conserva texto ni datos de las páginas excluidas', async () => {
+  const pdf = await linkedSample();
+  const original = await everything(await pdf.save());
+  assert.ok(['CONTENIDO-PAGINA-2', 'SECRETO-3'].every(value => holds(original, value)), 'la muestra contiene lo que se busca');
+  const outputs = {
+    copia: await savePageCopy(pdf, [{ index: 0, rotation: 90 }], PDFLib),
+    numerada: await savePageCopy(pdf, [{ index: 0, rotation: 0 }], PDFLib, { position: 'center', start: 7 }),
+    dividida: await splitPdf(pdf, [0], PDFLib)
+  };
+  for (const [name, bytes] of Object.entries(outputs)) {
+    const content = await everything(bytes);
+    assert.equal((await PDFDocument.load(bytes)).getPageCount(), 1, name);
+    for (const value of ['CONTENIDO-PAGINA-1', 'VISIBLE-1']) assert.ok(holds(content, value), `${name} conserva ${value}`);
+    for (const value of ['CONTENIDO-PAGINA-2', 'CONTENIDO-PAGINA-3', 'SECRETO-3']) assert.ok(!holds(content, value), `${name} arrastra ${value}`);
+  }
+  assert.ok(holds(await everything(outputs.numerada), '7'));
+});
+
+test('organizar: conserva todo el contenido de las páginas elegidas y no deja duplicados ocultos', async () => {
+  const bytes = await savePageCopy(await linkedSample(), [2, 1, 0].map(index => ({ index, rotation: 0 })), PDFLib);
+  const content = await everything(bytes);
+  for (const value of ['CONTENIDO-PAGINA-1', 'CONTENIDO-PAGINA-2', 'CONTENIDO-PAGINA-3', 'VISIBLE-1', 'SECRETO-3']) assert.ok(holds(content, value), value);
+  const copy = await PDFDocument.load(bytes);
+  const pages = [...copy.context.enumerateIndirectObjects()].filter(([, object]) =>
+    object.get?.(PDFLib.PDFName.of('Type')) === PDFLib.PDFName.of('Page'));
+  assert.equal(pages.length, 3);
 });
 
 test('PDF a imágenes: el plan comprueba los límites antes de empezar y nombra la página', () => {
