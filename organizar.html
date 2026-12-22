@@ -7,50 +7,69 @@
   <title>Organizar páginas · PDedalo</title>
   <link rel="stylesheet" href="styles.css">
 </head>
-<body><main class="pdf-editor">
-  <header class="page-header">
-    <div class="popup-header">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <div class="brand-name"><h1>PDedalo</h1><span>Herramientas PDF</span></div>
-      <button class="theme-toggle" data-theme-toggle type="button" aria-label="Cambiar tema"><span class="theme-moon" aria-hidden="true">☾</span><span class="theme-sun" aria-hidden="true">☀</span></button>
-    </div>
-  </header>
-  <div data-workspace>
-  <nav class="card tools-menu tools-menu-wide" data-tools-menu aria-labelledby="tools-title">
-    <h2 id="tools-title">Herramientas</h2>
-  </nav>
-  <section class="card" aria-labelledby="editor-title">
-    <h2 id="editor-title">Organizar páginas</h2>
-    <p id="open-number-tab" hidden><a href="organizar.html#numerar" target="_blank" rel="noopener">Abrir en una pestaña nueva ↗</a></p>
-    <label for="pdf-file">Elige un PDF</label>
-    <input id="pdf-file" type="file" accept="application/pdf,.pdf" disabled>
-    <p id="pdf-info"></p>
-    <p id="editor-status" class="state" role="status">Elige un PDF para ver sus páginas.</p>
-    <div id="extract-options" hidden>
-      <label for="page-range">Páginas en el orden mostrado</label>
-      <input id="page-range" type="text" maxlength="1600" placeholder="2–4, 7" aria-describedby="range-status">
-      <p id="range-status" class="state" role="status"></p>
-    </div>
-    <div id="number-options" class="actions" hidden>
-      <div><label for="number-position">Posición al pie</label>
-        <select id="number-position"><option value="left">Izquierda</option><option value="center" selected>Centro</option><option value="right">Derecha</option></select>
+<body>
+<header class="topbar">
+  <a class="brand" href="tool.html#"><span class="brand-mark" aria-hidden="true"></span>PDedalo</a>
+  <nav class="tools-menu" data-tools-menu aria-labelledby="tools-title"><h2 id="tools-title" class="visually-hidden">Herramientas</h2></nav>
+  <button class="theme-toggle" data-theme-toggle type="button" aria-label="Cambiar tema"><span class="icon theme-moon" aria-hidden="true"></span><span class="icon theme-sun" aria-hidden="true"></span><span data-theme-label>Tema oscuro</span></button>
+</header>
+<main>
+  <section id="editor-stage" class="stage" aria-labelledby="editor-title">
+    <h1 id="editor-title" class="poster">Organizar <em>páginas</em></h1>
+    <div class="meta">
+      <div class="meta-file">
+        <p id="pdf-info" class="file-line"></p>
+        <p class="meta-links">
+          <button class="text-button" type="button" data-pick="pdf-file">Cambiar archivo</button>
+          <span id="open-number-tab" hidden><a class="text-button" href="organizar.html#numerar" target="_blank" rel="noopener">Abrir en una pestaña nueva<span class="icon icon-out" aria-hidden="true"></span></a></span>
+        </p>
       </div>
-      <div><label for="number-start">Número inicial</label><input id="number-start" type="number" min="1" max="999999" step="1" value="1" aria-describedby="number-status"></div>
-      <p id="number-status" class="state" role="status" hidden></p>
+      <div class="meta-options">
+        <div id="extract-options" hidden>
+          <label for="page-range">Páginas en el orden mostrado</label>
+          <input id="page-range" type="text" maxlength="1600" placeholder="2–4, 7" aria-describedby="range-status">
+          <p id="range-status" class="field-note" role="status"></p>
+        </div>
+        <div id="number-options" class="fields" hidden>
+          <div><label for="number-position">Posición al pie</label>
+            <select id="number-position"><option value="left">Izquierda</option><option value="center" selected>Centro</option><option value="right">Derecha</option></select>
+          </div>
+          <div><label for="number-start">Número inicial</label><input id="number-start" type="number" min="1" max="999999" step="1" value="1" aria-describedby="number-status"></div>
+          <p id="number-status" class="field-note" role="status" hidden></p>
+        </div>
+      </div>
+      <p id="editor-help" class="meta-help" hidden></p>
     </div>
-    <div id="editor-actions" class="actions" hidden>
-      <button id="undo" type="button" disabled>Deshacer</button>
-      <button id="restore-order" type="button" disabled>Restaurar el orden original</button>
-      <button id="save-copy" class="primary" type="button" disabled>Guardar una copia</button>
+    <div class="desk">
+    <div class="dropsheet">
+      <label for="pdf-file">Elige un PDF</label>
+      <p class="dropsheet-hint">También puedes soltarlo aquí. Hasta 50 MB y 200 páginas.</p>
+      <span class="dropsheet-cta" aria-hidden="true">Elegir archivo</span>
+      <input id="pdf-file" type="file" accept="application/pdf,.pdf" disabled>
     </div>
-    <p id="editor-help" hidden></p>
-    <ol id="pdf-pages" class="pdf-pages" aria-label="Páginas en el orden mostrado" hidden></ol>
+    <ol id="pdf-pages" class="sheets" aria-label="Páginas en el orden mostrado" hidden></ol>
+    </div>
+    <div class="bar">
+      <div id="page-commands" class="bar-group" role="group" aria-labelledby="page-current" hidden>
+        <strong id="page-current"></strong>
+        <button type="button" data-action="up">Subir</button>
+        <button type="button" data-action="down">Bajar</button>
+        <button type="button" data-action="rotate">Girar 90°</button>
+        <button type="button" data-action="remove">Eliminar</button>
+      </div>
+      <p id="editor-status" class="bar-status" role="status">Elige un PDF para ver sus páginas.</p>
+      <div id="editor-actions" class="bar-group" hidden>
+        <button id="undo" type="button" disabled>Deshacer</button>
+        <button id="restore-order" type="button" title="Restaurar el orden original" disabled>Orden original</button>
+        <button id="save-copy" class="primary" type="button" disabled>Guardar una copia</button>
+      </div>
+    </div>
   </section>
-  </div>
 </main>
 <script src="lib/pdf-lib/vendor.js"></script>
 <script type="module" src="js/tools-menu.js"></script>
 <script type="module" src="js/theme.js"></script>
+<script type="module" src="js/dropsheet.js"></script>
 <script type="module" src="js/page-editor.js"></script>
 </body>
 </html>

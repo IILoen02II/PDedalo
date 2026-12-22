@@ -219,7 +219,7 @@ export async function checkCompose({ openPopup, openFrom, findTarget, connect, c
   await checkLimit(embeddedMerge, a[1], '.pdf', /20 PDF/);
   const merged = await detached(embeddedMerge, 'unir');
   assert.deepEqual(await rows(merged.tab), ['C.pdf', 'A.pdf', 'B.pdf']);
-  assert.equal(await merged.tab("document.querySelectorAll('.tool-option').length"), 6);
+  assert.equal(await merged.tab("document.querySelectorAll('.tool-option').length"), 11);
   await click(merged.tab, '#compose-save');
   assert.deepEqual(await output(merged.tab, 'pdf-unido-pdedalo.pdf', 'unir-C-A-B'), ['C 1', 'C 2', 'C 3', 'A 1', 'B 1', 'B 2']);
   await close(merged.target);

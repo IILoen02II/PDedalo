@@ -14,13 +14,12 @@ export async function checkBranding({ openPopup, openFrom, until, close, beta, i
         const title = document.querySelector('.brand-name h1');
         const range = document.createRange();
         range.selectNodeContents(title);
-        const header = document.querySelector('.popup-header');
         const card = document.querySelector('.popup-card');
         const titleStyle = getComputedStyle(title);
         return {
           title: title.textContent, lines: range.getClientRects().length,
           titleWidth: range.getBoundingClientRect().width, availableWidth: title.clientWidth,
-          headerWidth: header.clientWidth, headerScroll: header.scrollWidth,
+          titleRight: document.querySelector('.brand-name > span').getBoundingClientRect().right, pageScroll: document.scrollingElement.scrollWidth,
           cardWidth: card.clientWidth, cardScroll: card.scrollWidth,
           titleFont: titleStyle.fontFamily, titleWeight: titleStyle.fontWeight,
           actionFont: getComputedStyle(document.querySelector('[data-tool-docx]')).fontFamily,
@@ -31,22 +30,24 @@ export async function checkBranding({ openPopup, openFrom, until, close, beta, i
       assert.equal(measurement.title, 'PDedalo');
       assert.equal(measurement.lines, 1);
       assert.ok(measurement.titleWidth <= measurement.availableWidth);
-      assert.ok(measurement.headerScroll <= measurement.headerWidth);
+      // El titular completo, con «PDF», cabe en la ventana y nada se desplaza de lado.
+      assert.ok(measurement.titleRight <= measurement.cardWidth);
+      assert.ok(measurement.pageScroll <= measurement.cardWidth);
       assert.ok(measurement.cardScroll <= measurement.cardWidth);
-      assert.match(measurement.titleFont, /Space Grotesk/);
-      assert.match(measurement.actionFont, /Space Grotesk/);
-      assert.match(measurement.labelFont, /Space Mono/);
-      assert.equal(measurement.titleWeight, '700');
-      assert.equal(await run("getComputedStyle(document.querySelector('[data-tool-docx]')).fontWeight"), '700');
-      assert.equal(await run("getComputedStyle(document.querySelector('.popup-link')).fontWeight"), '700');
-      assert.match(await run("getComputedStyle(document.querySelector('.popup-link')).fontFamily"), /Space Grotesk/);
+      assert.match(measurement.titleFont, /Familjen Grotesk/);
+      assert.match(measurement.actionFont, /Poppins/);
+      assert.match(measurement.labelFont, /Familjen Grotesk/);
+      assert.ok(Number(measurement.titleWeight) >= 600);
+      assert.equal(await run("getComputedStyle(document.querySelector('[data-tool-docx]')).fontWeight"), '600');
+      assert.equal(await run("getComputedStyle(document.querySelector('.popup-link')).fontWeight"), '600');
+      assert.match(await run("getComputedStyle(document.querySelector('.popup-link')).fontFamily"), /Poppins/);
       await run.command('DOM.enable');
       await run.command('CSS.enable');
       const { root } = await run.command('DOM.getDocument');
       for (const [selector, family] of [
-        ['.brand-name h1', 'Space Grotesk'],
-        ['[data-tool-docx] > span', 'Space Grotesk'],
-        ['.brand-name > span', 'Space Mono']
+        ['.brand-name h1', 'Familjen Grotesk'],
+        ['[data-tool-docx] > span:last-child', 'Poppins'],
+        ['.brand-name > span', 'Familjen Grotesk']
       ]) {
         const { nodeId } = await run.command('DOM.querySelector', { nodeId: root.nodeId, selector });
         const { fonts } = await run.command('CSS.getPlatformFontsForNode', { nodeId });

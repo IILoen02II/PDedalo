@@ -132,8 +132,7 @@ test('ambas compilaciones incluyen el lote y funcionan con el manifiesto local',
         assert.equal(bytes.readUInt32BE(16), size);
         assert.equal(bytes.readUInt32BE(20), size);
       }
-      for (const file of ['space-grotesk.woff2', 'space-mono.woff2', 'space-mono-bold.woff2',
-        'spacegrotesk-OFL.txt', 'spacemono-OFL.txt', 'identity.css']) {
+      for (const file of ['fonts/familjengrotesk-OFL.txt', 'fonts/poppins-OFL.txt', 'symbols/LICENSE.txt', 'identity.css']) {
         await access(path.join(dir, 'assets', file));
       }
     }

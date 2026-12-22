@@ -7,41 +7,48 @@
   <title>PDF · PDedalo</title>
   <link rel="stylesheet" href="styles.css">
 </head>
-<body><main class="pdf-editor">
-  <header class="page-header">
-    <div class="popup-header">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <div class="brand-name"><h1>PDedalo</h1><span>Herramientas PDF</span></div>
-      <button class="theme-toggle" data-theme-toggle type="button" aria-label="Cambiar tema"><span class="theme-moon" aria-hidden="true">☾</span><span class="theme-sun" aria-hidden="true">☀</span></button>
+<body>
+<header class="topbar">
+  <a class="brand" href="tool.html#"><span class="brand-mark" aria-hidden="true"></span>PDedalo</a>
+  <nav class="tools-menu" data-tools-menu aria-labelledby="tools-title"><h2 id="tools-title" class="visually-hidden">Herramientas</h2></nav>
+  <button class="theme-toggle" data-theme-toggle type="button" aria-label="Cambiar tema"><span class="icon theme-moon" aria-hidden="true"></span><span class="icon theme-sun" aria-hidden="true"></span><span data-theme-label>Tema oscuro</span></button>
+</header>
+<main>
+  <section id="compose-stage" class="stage" aria-labelledby="compose-title">
+    <h1 id="compose-title" class="poster"></h1>
+    <div class="meta">
+      <div class="meta-file">
+        <p id="compose-limit" class="file-line"></p>
+        <p id="compose-new" class="meta-links" hidden><a class="text-button" target="_blank" rel="noopener">Abrir en una pestaña nueva<span class="icon icon-out" aria-hidden="true"></span></a></p>
+      </div>
+      <ul id="compose-errors" class="notice" data-state="error" aria-live="polite" hidden></ul>
+      <p id="compose-order-help" class="meta-help" hidden>Arrastra las hojas o usa «Subir» y «Bajar» con el teclado.</p>
     </div>
-  </header>
-  <div data-workspace>
-  <nav class="card tools-menu tools-menu-wide" data-tools-menu aria-labelledby="tools-title">
-    <h2 id="tools-title">Herramientas</h2>
-  </nav>
-  <section class="card" aria-labelledby="compose-title">
-    <h2 id="compose-title"></h2>
-    <p id="compose-new" hidden><a target="_blank" rel="noopener">Abrir en una pestaña nueva ↗</a></p>
-    <label for="compose-files">Agregar archivos</label>
-    <input id="compose-files" type="file" multiple aria-describedby="compose-limit">
-    <p id="compose-limit"></p>
-    <p id="compose-status" class="state" role="status"></p>
-    <ul id="compose-errors" class="state" data-state="error" aria-live="polite" hidden></ul>
-    <section id="compose-selection" aria-labelledby="compose-selection-title" hidden>
-      <h3 id="compose-selection-title">Archivos en orden de salida</h3>
-      <p id="compose-order-help" hidden>Arrastra las tarjetas o usa «Subir» y «Bajar» con el teclado.</p>
-      <ol id="compose-list" class="compose-list"></ol>
-    </section>
-    <div class="actions">
-      <button id="compose-swap" type="button" hidden>Intercambiar orden</button>
-      <button id="compose-save" class="primary" type="button" disabled>Guardar PDF</button>
+    <div class="desk sheets-desk">
+      <section id="compose-selection" aria-labelledby="compose-selection-title" hidden>
+        <h2 id="compose-selection-title" class="visually-hidden">Archivos en orden de salida</h2>
+        <ol id="compose-list" class="compose-list"></ol>
+      </section>
+      <div class="dropsheet">
+      <label for="compose-files">Agregar archivos</label>
+      <p class="dropsheet-hint">También puedes soltarlos aquí.</p>
+      <span class="dropsheet-cta" aria-hidden="true">Elegir archivos</span>
+      <input id="compose-files" type="file" multiple aria-describedby="compose-limit">
+    </div>
+    </div>
+    <div class="bar">
+      <p id="compose-status" class="bar-status" role="status"></p>
+      <div class="bar-group">
+        <button id="compose-swap" type="button" hidden>Intercambiar orden</button>
+        <button id="compose-save" class="primary" type="button" disabled>Guardar PDF</button>
+      </div>
     </div>
   </section>
-  </div>
 </main>
 <script src="lib/pdf-lib/vendor.js"></script>
 <script type="module" src="js/tools-menu.js"></script>
 <script type="module" src="js/theme.js"></script>
+<script type="module" src="js/dropsheet.js"></script>
 <script type="module" src="js/compose-ui.js"></script>
 </body>
 </html>

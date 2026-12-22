@@ -9,7 +9,7 @@ Este índice separa los procedimientos vigentes de los registros históricos. Ca
 - [Secciones mixtas y comparación con Word](secciones-mixtas.md): regresión vertical → horizontal → vertical, corrección local y diferencias de fidelidad pendientes.
 
 - [Guía de la beta](../../tools/beta-guide.md): instalación, actualización y desinstalación en Chrome.
-- [Lista manual de la beta](../../tools/beta-checklist.md): seis herramientas, navegación, temas y límites.
+- [Lista manual de la beta](../../tools/beta-checklist.md): once herramientas, navegación, temas y límites.
 - [Herramientas PDF: procedimiento manual](pdf-tools.md): archivos existentes y resultados esperados al organizar, extraer, numerar, unir y convertir imágenes.
 - [Limitaciones conocidas](../../LIMITACIONES.md): alcance del motor, paginación, fuentes y recursos.
 - [Revisión previa a hacer público el repositorio](publication-review.md): alcance, hallazgos y decisiones pendientes. El repositorio sigue privado.
@@ -36,7 +36,7 @@ node tools/check-pagination.mjs --ui
 node tools/check-pagination.mjs --batch
 ```
 
-El recorrido de popup abre Chrome en un perfil temporal y usa DevTools para disparar el icono y simular eventos de selección. Prueba las seis herramientas sin conexión, incluida la descarga de lotes y la reapertura de los PDF. Las variantes `--ui` y `--batch` de paginación prueban la interfaz individual y la cola de lotes en Chrome sin ventana. El comando sin opciones comprueba paginación y salidas de impresión. La lista manual cubre el selector, el arrastre y el diálogo nativo de impresión.
+El recorrido de popup abre Chrome en un perfil temporal y usa DevTools para disparar el icono y simular eventos de selección. Prueba las once herramientas sin conexión, incluida la descarga de lotes y la reapertura de los PDF. Las variantes `--ui` y `--batch` de paginación prueban la interfaz individual y la cola de lotes en Chrome sin ventana. El comando sin opciones comprueba paginación y salidas de impresión. La lista manual cubre el selector, el arrastre y el diálogo nativo de impresión.
 
 Para enfocar un recorrido de Chrome, usa **solo una** variable de filtro por ejecución de `check-popup.mjs`: `PDEDALO_NAVIGATION_ONLY=1`, `PDEDALO_PDF_ONLY=1`, `PDEDALO_COMPOSE_ONLY=1`, `PDEDALO_BRANDING_ONLY=1` o `PDEDALO_POPUP_SIZING_ONLY=1`. Esta última comprueba la altura adaptable, el regreso al menú y ambas conversiones dentro del popup. Los módulos `check-navigation.mjs`, `check-compose.mjs` y `check-branding.mjs` son auxiliares importados por ese script, no comandos independientes.
 

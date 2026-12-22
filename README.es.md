@@ -12,11 +12,11 @@
 
 <p align="center"><a href="README.md">Read in English</a></p>
 
-PDedalo es una extensión de Chrome para trabajar con archivos DOCX, PDF, JPG y PNG **en tu dispositivo**. Las seis herramientas son gratuitas y funcionan sin conexión, sin cuenta y sin límites de uso.
+PDedalo es una extensión de Chrome para trabajar con archivos DOCX, PDF, JPG y PNG **en tu dispositivo**. Las once herramientas son gratuitas y funcionan sin conexión, sin cuenta y sin límites de uso.
 
 **[Instalar desde Chrome Web Store](https://chromewebstore.google.com/detail/fdgpgnndlkkhkehokopdeaflejkdhai)**
 
-<p align="center"><img src="docs/assets/screenshots/1-popup.jpg" alt="Menú de PDedalo con las seis herramientas" width="760"></p>
+<p align="center"><img src="docs/assets/screenshots/1-popup.jpg" alt="Menú de PDedalo con las once herramientas" width="760"></p>
 
 ## Herramientas
 
@@ -28,6 +28,11 @@ PDedalo es una extensión de Chrome para trabajar con archivos DOCX, PDF, JPG y 
 | Numerar páginas | Elige el número inicial y su posición en el pie. |
 | Unir PDF | Une hasta 20 PDF. Reordénalos con el ratón o el teclado. |
 | Imágenes a PDF | Convierte hasta 20 JPG o PNG. Reordena o quita imágenes antes de exportar. |
+| Dividir PDF | Divide un PDF por rangos (`1–3, 4–7, 8`), cada N páginas o una página por archivo. Varias partes salen en un ZIP. |
+| PDF a imágenes | Guarda cada página (o un rango) como PNG o JPG a 96, 150 o 300 ppp, en un ZIP. |
+| Marca de agua | Estampa un texto o una imagen sobre las páginas elegidas, con opacidad, giro, tamaño y posición. Es un dibujo sobre la página, no una protección. |
+| Superponer PDF | Coloca las páginas de un segundo PDF (membrete, sello o fondo) encima o debajo de las del primero. |
+| Firma visual | Dibuja o carga una imagen de tu firma y colócala en una página. **No es una firma digital**: no acredita tu identidad ni protege el documento. |
 
 Las imágenes se ajustan a páginas A4 sin recortes ni cambios de proporción. Consulta las [limitaciones conocidas](LIMITACIONES.md), los [límites de DOCX](js/config.js) y los [límites de PDF e imágenes](js/compose-config.js) para conocer los topes de tamaño, páginas, memoria y captura.
 
@@ -67,7 +72,7 @@ Todas las funciones están disponibles para todos. Donar no desbloquea funciones
 
 ## Uso de PDedalo
 
-El icono de la extensión abre un menú compacto de dos columnas con las seis herramientas. DOCX a PDF e Imágenes a PDF funcionan dentro del popup. Selecciona o arrastra archivos; las selecciones sucesivas se agregan a la lista, donde puedes quitar archivos. Cuando hay archivos, una franja compacta **+ Añadir archivos** sustituye a la zona de carga inicial. Mantén el popup abierto hasta descargar: si Chrome lo cierra, la operación se interrumpe y se pierde la selección temporal.
+El icono de la extensión abre un menú compacto de dos columnas con las once herramientas. DOCX a PDF e Imágenes a PDF funcionan dentro del popup. Selecciona o arrastra archivos; las selecciones sucesivas se agregan a la lista, donde puedes quitar archivos. Cuando hay archivos, una franja compacta **+ Añadir archivos** sustituye a la zona de carga inicial. Mantén el popup abierto hasta descargar: si Chrome lo cierra, la operación se interrumpe y se pierde la selección temporal.
 
 Con un DOCX, pulsa **Convertir a PDF**. Con varios, **Convertir N archivos** prepara un ZIP con los PDF que se pudieron generar. En la pestaña de lotes puedes ver el estado de cada archivo y cancelar. Si un documento falla, se informa del error y se procesan los demás.
 
@@ -77,7 +82,7 @@ Usa **Abrir conversión en una pestaña nueva** para continuar en la herramienta
 
 La pestaña DOCX a PDF y la de lotes convierten con **LibreOffice incluido en la extensión**: el PDF conserva el texto seleccionable y los números de página del índice se recalculan como hace Word al exportar. El motor arranca al abrir la conversión y tarda unos segundos la primera vez. Si no responde a tiempo, se usa el motor anterior y se avisa. El popup usa siempre el motor anterior, cuyo PDF contiene páginas rasterizadas: su texto no se puede seleccionar ni buscar. **Guardar mediante impresión** abre el diálogo de Chrome con la vista previa; revisa tamaño de papel, escala, márgenes y encabezados y pies del navegador antes de guardar.
 
-Las demás herramientas PDF se abren en pestañas completas. Su navegación compartida mantiene visibles las seis herramientas, con hasta cuatro botones por fila cuando hay espacio. Un clic normal cambia de herramienta en la misma pestaña; Organizar, Extraer y Numerar conservan el PDF cargado y las modificaciones compatibles. El popup conserva **Volver al menú**. Los enlaces explícitos de nueva pestaña transfieren localmente las selecciones admitidas y su orden.
+Las demás herramientas PDF se abren en pestañas completas. Su navegación compartida reúne las once herramientas en una barra superior; en pantallas chicas la barra se desliza. En Organizar, elige una página y usa la barra de acciones, o arrástrala a su nuevo lugar. Un clic normal cambia de herramienta en la misma pestaña; Organizar, Extraer y Numerar conservan el PDF cargado y las modificaciones compatibles. El popup conserva **Volver al menú**. Los enlaces explícitos de nueva pestaña transfieren localmente las selecciones admitidas y su orden.
 
 ## Limitaciones de conversión
 
@@ -91,7 +96,7 @@ Consulta las [limitaciones conocidas](LIMITACIONES.md) para los límites técnic
 
 ## Dependencias
 
-Las dependencias incluidas son LibreOffice 24.8 compilado a WebAssembly (`@matbee/libreoffice-converter` 2.7.2, MPL-2.0), docx-preview 0.4.1, html2canvas 1.4.1, jsPDF 4.2.1, JSZip 3.10.2, PDF.js 6.5.438 y pdf-lib 1.17.1. Consulta las [bibliotecas y sus avisos de licencia](lib/README.md) y los [avisos y el código fuente de LibreOffice](lib/libreoffice-notices/README.md). El motor LibreOffice (unos 240 MB) no se versiona: `node tools/fetch-libreoffice.mjs` lo descarga del registro npm, comprueba sus hashes y aplica dos parches documentados. Space Grotesk y Space Mono son locales e incluyen sus licencias; consulta los [recursos visuales](assets/README.md).
+Las dependencias incluidas son LibreOffice 24.8 compilado a WebAssembly (`@matbee/libreoffice-converter` 2.7.2, MPL-2.0), docx-preview 0.4.1, html2canvas 1.4.1, jsPDF 4.2.1, JSZip 3.10.2, PDF.js 6.5.438 y pdf-lib 1.17.1. Consulta las [bibliotecas y sus avisos de licencia](lib/README.md) y los [avisos y el código fuente de LibreOffice](lib/libreoffice-notices/README.md). El motor LibreOffice (unos 240 MB) no se versiona: `node tools/fetch-libreoffice.mjs` lo descarga del registro npm, comprueba sus hashes y aplica dos parches documentados. Familjen Grotesk, Poppins y los iconos Material Symbols son locales e incluyen sus licencias; consulta los [recursos visuales](assets/README.md).
 
 La ejecución incluye un derivado reproducible de JSZip que rechaza callbacks de texto con un `TypeError` y conserva los callbacks de función. La distribución original queda fuera del paquete de ejecución. El [script del parche](tools/patch-jszip.mjs) verifica los hashes SHA-256 del original y del derivado contra [INTEGRITY.json](lib/INTEGRITY.json); el [script de restauración](tools/restore-vendor.ps1) obtiene la fuente fijada y aplica el parche.
 

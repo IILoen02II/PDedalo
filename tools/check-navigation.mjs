@@ -5,7 +5,7 @@ export async function checkNavigation({ openPopup, openFrom, until, close }) {
   let popup = await openPopup();
   const main = await openFrom(popup, 'popup-open-home', 'tool.html');
   const view = main.view;
-  await until(() => view("document.querySelectorAll('#main-tools a[data-tool-route]').length === 6"), 'menú completo preparado');
+  await until(() => view("document.querySelectorAll('#main-tools a[data-tool-route]').length === 11"), 'menú completo preparado');
   const initial = await view('(async () => ({ id: (await chrome.tabs.getCurrent()).id, count: (await chrome.tabs.query({})).length }))()');
   await view.command('Emulation.setDeviceMetricsOverride', { width: 850, height: 460, deviceScaleFactor: 1, mobile: false });
   async function singleScroller(id) {
@@ -55,9 +55,10 @@ export async function checkNavigation({ openPopup, openFrom, until, close }) {
   await until(() => editor("document.querySelectorAll('#pdf-pages li').length === 7"), 'siete páginas');
   await singleScroller('number-editor');
   await editor(`(() => {
-    document.querySelector('[aria-label="Subir página original 2"]').click();
-    document.querySelector('[aria-label="Girar 90° página original 1"]').click();
-    document.querySelector('[aria-label="Eliminar página original 3"]').click();
+    for (const [action, page] of [['up', 2], ['rotate', 1], ['remove', 3]]) {
+      document.querySelector('[data-page="' + page + '"] .page-select').click();
+      document.querySelector('#page-commands [data-action="' + action + '"]').click();
+    }
   })()`);
   const originals = () => editor("[...document.querySelectorAll('#pdf-pages strong')].map(node => node.textContent)");
   const expected = await originals();
@@ -115,5 +116,5 @@ export async function checkNavigation({ openPopup, openFrom, until, close }) {
     assert.equal(await popup(`document.getElementById('${name}').target`), '_blank');
   }
   assert.equal(await popup("document.getElementById('popup-images').tagName"), 'BUTTON');
-  console.log('Navegación: seis herramientas en una sola pestaña, editores sin barra vertical propia y estado conservado.');
+  console.log('Navegación: once herramientas en una sola pestaña, editores sin barra vertical propia y estado conservado.');
 }

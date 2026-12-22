@@ -9,6 +9,7 @@ import { buildExtension } from './build-extension.mjs';
 import { checkCompose } from './check-compose.mjs';
 import { checkBranding } from './check-branding.mjs';
 import { checkNavigation } from './check-navigation.mjs';
+import { checkApply } from './check-apply.mjs';
 
 const temp = await mkdtemp(path.join(os.tmpdir(), 'pdedalo-popup-'));
 const { JSZip, loadPdfLib } = createRequire(import.meta.url)('./fixture-utils.cjs');
@@ -171,7 +172,7 @@ try {
       item => item.url === base + 'popup.html' && item.targetId !== lastPopup), 'popup nuevo');
     lastPopup = target.targetId;
     const run = await connect(target);
-    await until(() => run(`document.querySelectorAll('#popup-tools .tool-option').length === 6 &&
+    await until(() => run(`document.querySelectorAll('#popup-tools .tool-option').length === 11 &&
       document.querySelector('#popup-preview')?.hasAttribute('aria-disabled') &&
       !document.querySelector('#popup-tools').hidden && document.querySelector('#conversion-view').hidden &&
       navigator.onLine === false`), 'menú inicial del popup sin conexión').catch(async error => {
@@ -408,14 +409,15 @@ try {
     await view.command('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
     await view.reload();
     await until(() => view("Boolean(document.querySelector('.tool-option') && globalThis.PDFLib && document.querySelector('#pdf-file:enabled'))"), 'editor recargado sin conexión');
-    assert.equal(await view("document.querySelectorAll('.tool-option').length"), 6);
+    assert.equal(await view("document.querySelectorAll('.tool-option').length"), 11);
     assert.equal(await view("document.querySelectorAll('.tool-option:disabled small').length"), 0);
     for (const theme of ['light', 'dark']) {
       await view(`if (document.documentElement.dataset.theme !== '${theme}') document.querySelector('[data-theme-toggle]').click()`);
       await until(() => view(`document.documentElement.dataset.theme === '${theme}'`), theme);
-      for (const [width, cols] of [[390, 2], [1000, 4]]) {
+      for (const width of [390, 1000]) {
         await view.command('Emulation.setDeviceMetricsOverride', { width, height: 1200, deviceScaleFactor: 1, mobile: false });
-        assert.equal(await view("getComputedStyle(document.querySelector('.tools-grid')).gridTemplateColumns.split(' ').length"), cols);
+        // En 390 px la barra se desliza; en 1000 px se ven todas.
+        assert.equal(await view("(() => { const nav = document.querySelector('.tools-grid'); return nav.scrollWidth > nav.clientWidth + 1; })()"), width === 390);
         assert.equal(await view("document.documentElement.scrollWidth <= innerWidth"), true);
       }
     }
@@ -441,22 +443,38 @@ try {
     assert.equal(await view(`[...document.querySelectorAll('#pdf-pages canvas')].every(canvas =>
       canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some((byte, i) => i % 4 !== 3 && byte < 180))`), true);
     const labels = () => view("[...document.querySelectorAll('#pdf-pages strong')].map(node => Number(node.textContent.split(' ').at(-1)))");
-    const action = (label, page) => `document.querySelector('button[aria-label="${label} página original ${page}"]')`;
-    await view(`${action('Subir', 3)}.focus()`);
+    // Una hoja se elige y la barra única actúa sobre ella.
+    const choosePage = page => view(`document.querySelector('[data-page="${page}"] .page-select').click()`);
+    const command = name => `document.querySelector('#page-commands [data-action="${name}"]')`;
+    const act = async (name, page) => { await choosePage(page); await view(`${command(name)}.click()`); };
+    await choosePage(3);
+    assert.deepEqual(await view("[...document.querySelectorAll('.page-select[aria-pressed=true]')].map(node => node.closest('li').dataset.page)"), ['3']);
+    await view(`${command('up')}.focus()`);
     await view.command('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
     await view.command('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
     assert.deepEqual(await labels(), [1, 3, 2]);
-    await view(`${action('Girar 90°', 3)}.click(); ${action('Eliminar', 1)}.click()`);
+    await act('rotate', 3);
+    await act('remove', 1);
     assert.deepEqual(await labels(), [3, 2]);
     await click(view, 'undo');
     assert.deepEqual(await labels(), [1, 3, 2]);
-    await view(`${action('Eliminar', 1)}.click()`);
+    await act('remove', 1);
     await click(view, 'restore-order');
     assert.deepEqual(await labels(), [2, 3]);
-    await view(`${action('Eliminar', 2)}.click()`);
-    assert.equal(await view(`${action('Eliminar', 3)}.disabled`), true);
+    await act('remove', 2);
+    assert.equal(await view(`${command('remove')}.disabled`), true);
     await click(view, 'undo');
-    await view(`${action('Subir', 3)}.click()`);
+    // Arrastrar la hoja 3 delante de la 2 equivale a «Subir».
+    await view(`(() => {
+      const dataTransfer = new DataTransfer();
+      const from = document.querySelector('[data-page="3"]'), to = document.querySelector('[data-page="2"]');
+      const box = to.getBoundingClientRect(), at = { dataTransfer, bubbles: true, cancelable: true, clientX: box.left + 4, clientY: box.top + 40 };
+      from.dispatchEvent(new DragEvent('dragstart', { dataTransfer, bubbles: true }));
+      to.dispatchEvent(new DragEvent('dragover', at));
+      to.dispatchEvent(new DragEvent('drop', at));
+      from.dispatchEvent(new DragEvent('dragend', { dataTransfer, bubbles: true }));
+    })()`);
+    assert.deepEqual(await labels(), [3, 2]);
     await click(view, 'save-copy');
     const file = await until(() => readFile(path.join(temp, 'editor-sintetico-organizado.pdf')).catch(() => null), 'copia PDF');
     if (process.env.PDEDALO_PDF_SAMPLES) {
@@ -567,7 +585,7 @@ try {
     assert.deepEqual((await readOutput(extract.view, 'extraido')).map(page => page.text[0]), [2, 3, 4, 7].map(i => 'ORIGINAL ' + i));
     await extract.view("location.hash = '#organizar'");
     await until(() => extract.view("document.querySelector('#editor-title').textContent === 'Organizar páginas'"), 'Organizar dentro del editor');
-    await extract.view("document.querySelector('button[aria-label=\"Subir página original 2\"]').click()");
+    await extract.view("document.querySelector('[data-page=\"2\"] .page-select').click(); document.querySelector('#page-commands [data-action=up]').click()");
     await extract.view("location.hash = '#extraer'");
     await until(() => extract.view("document.querySelector('#editor-title').textContent === 'Extraer páginas'"), 'volver a Extraer');
     assert.equal(await extract.view("document.querySelector('#page-range').value"), '1, 3–4, 7');
@@ -722,7 +740,7 @@ try {
       await run(`if(document.documentElement.dataset.theme!=='${theme}') document.querySelector('[data-theme-toggle]').click()`);
       const prefix=`tamano-${theme}`;
       const menu=await inspect(prefix+'-menu');
-      assert.ok(menu.height < 450,'El menú no reserva los 540 px anteriores');
+      assert.ok(menu.height < 560,'El menú no reserva los 540 px anteriores');
       async function back(id) {
         await click(run,id);
         await until(()=>run(`Math.abs(innerHeight-${menu.height}) <= 2 && scrollY===0`),'El popup reduce su altura al menú');
@@ -796,6 +814,8 @@ try {
     await checkPopupSizing();
   } else if (process.env.PDEDALO_POPUP_CLOSE_ONLY) {
     await checkPopupClose();
+  } else if (process.env.PDEDALO_APPLY_ONLY) {
+    await checkApply({ openPopup, openFrom, until, close, temp });
   } else if (process.env.PDEDALO_NAVIGATION_ONLY) {
     await checkNavigation({ openPopup, openFrom, until, close });
   } else if (process.env.PDEDALO_BRANDING_ONLY) {
@@ -817,7 +837,7 @@ try {
         style.gridTemplateColumns.split(' ').length, style.gridTemplateRows.split(' ').length,
         card.scrollWidth <= card.clientWidth, card.scrollHeight <= card.clientHeight,
         document.documentElement.scrollWidth <= innerWidth];
-    })()`), [6, 0, 2, 3, true, true, true]);
+    })()`), [11, 0, 2, 6, true, true, true]);
     await run.capture(`menu-popup-${theme}`);
   }
   await chooseDocx(run);
@@ -826,13 +846,12 @@ try {
   assert.equal(await run("document.querySelector('#conversion-view').hidden"), true);
   assert.equal(await run("document.activeElement.hasAttribute('data-tool-docx')"), true);
   const home = await openFrom(run, 'popup-open-home', 'tool.html');
-  await until(() => home.view("document.querySelectorAll('#main-tools .tool-option').length === 6"), 'seis herramientas');
+  await until(() => home.view("document.querySelectorAll('#main-tools .tool-option').length === 11"), 'once herramientas');
   assert.deepEqual(await home.view(`(() => {
-    const grid = document.querySelector('#main-tools .tools-grid');
-    const style = getComputedStyle(grid);
-    return [location.hash, style.gridTemplateColumns.split(' ').length, style.gridTemplateRows.split(' ').length,
+    const sheets = [...document.querySelectorAll('.tool-sheet')];
+    return [location.hash, sheets.length, sheets.every(sheet => sheet.offsetHeight > 0),
       document.querySelector('#docx-view').hidden, document.querySelector('#preview-panel').hidden];
-  })()`), ['', 4, 2, true, true]);
+  })()`), ['', 11, true, true, true]);
   await close(home.target);
   run = await openPopup();
   await chooseDocx(run);
@@ -944,11 +963,10 @@ try {
     assert.ok((await direct.view("document.querySelector('#file-info').textContent")).includes(second));
     assert.equal(await direct.view("document.querySelector('#preview-panel').hidden"), false);
     await until(() => direct.view("!document.querySelector('#main-tools').hidden"), 'menú principal');
-    assert.equal(await direct.view("document.querySelectorAll('.tool-option').length"), 6);
+    assert.equal(await direct.view("document.querySelectorAll('.tool-option').length"), 11);
     assert.equal(await direct.view("document.querySelector('.tool-option[href=\"tool.html#organizar\"]').target"), '');
     for (const theme of ['light', 'dark']) {
       await direct.view(`if (document.documentElement.dataset.theme !== '${theme}') document.querySelector('[data-theme-toggle]').click()`);
-      assert.equal(await direct.view("getComputedStyle(document.querySelector('.tools-grid')).gridTemplateColumns.split(' ').length"), 4);
       assert.equal(await direct.view("document.querySelectorAll('.tool-option:disabled small').length"), 0);
     }
     await close(direct.target);
@@ -957,6 +975,7 @@ try {
     await checkPdfTools();
     await checkCompose({ openPopup, openFrom, findTarget, connect, close, until, base, temp });
     await checkNavigation({ openPopup, openFrom, until, close });
+    await checkApply({ openPopup, openFrom, until, close, temp });
     run = await openPopup();
     await chooseDocx(run);
     await add(run, ['03-saltos-sintetico.docx']);

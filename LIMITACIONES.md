@@ -36,6 +36,16 @@ Las relaciones externas se eliminan, así como referencias directas `src`/`href`
 
 El derivado de JSZip retira la compilación de callbacks de texto. V8 con generación dinámica prohibida permitió cargar las distribuciones y usar ZIP/PDF en pruebas; eso no equivale a haber cargado la extensión en Chrome.
 
+## Dividir, PDF a imágenes, marca de agua, superposición y firma visual
+
+- Se admiten PDF de hasta 50 MB y 200 páginas. Los PDF con contraseña no se abren; el resultado no puede superar 100 MiB.
+- **PDF a imágenes** comprueba los límites antes de empezar (8 192 px por lado, 24 millones de píxeles por página, 500 millones en total) y nombra la página que no cabe. Si el PDF contiene imágenes escaneadas en JPEG 2000, JBIG2 o fax, o de más de 24 megapíxeles, **no se convierte**: PDF.js las omitiría sin avisar.
+- **Dividir** elimina del archivo de cada parte las páginas a las que solo llegaba un enlace o marcador, para que no quede texto de otras páginas.
+- **Marca de agua**: el texto admite letras latinas, números y signos habituales (sin emojis ni otros alfabetos). Es un dibujo sobre la página: cualquiera puede quitarla con otra herramienta.
+- **Superposición**: el segundo PDF se ajusta sin deformarse y centrado; las anotaciones y formularios del segundo PDF no se copian. «Debajo» no se ve si la página original tiene un fondo opaco.
+- **Firma visual** solo coloca una imagen, en una página por guardado. **No es una firma digital** ni acredita identidad. Modificar un PDF ya firmado digitalmente invalida su firma.
+- Una página muy compleja puede bloquear la pestaña unos segundos; Cancelar actúa entre páginas.
+
 ## Memoria, descargas y diagnósticos
 
 Los documentos no se guardan en localStorage, IndexedDB, caches ni Chrome storage. La extensión usa `chrome.storage.local` para la preferencia de tema y, al actualizar, para retirar el registro de activación de versiones anteriores. Se conservan referencias transitorias al File, DOM y datos necesarios mientras la pestaña está abierta. El saneamiento genera un segundo paquete en memoria, aumentando el pico de RAM. Se eliminan DOM y estilos al cambiar de archivo o fallar; el recolector decide cuándo recupera memoria. No hay borrado criptográfico de RAM.

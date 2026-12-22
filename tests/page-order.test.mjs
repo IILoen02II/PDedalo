@@ -42,3 +42,15 @@ test('orden del editor: restaura solo las páginas presentes, conserva giros y p
   assert.equal(order.edit('remove', 0), false);
   assert.deepEqual(order.pages, [{ index: 1, rotation: 270 }]);
 });
+
+test('orden del editor: mover lleva la hoja a su destino en un solo paso y rechaza destinos inválidos', () => {
+  const order = createPageOrder([0, 0, 0, 0]);
+  const indexes = () => order.pages.map(page => page.index);
+  assert.ok(order.edit('move', 0, 2));
+  assert.deepEqual(indexes(), [1, 2, 0, 3]);
+  assert.ok(order.edit('move', 3, 0));
+  assert.deepEqual(indexes(), [3, 1, 2, 0]);
+  for (const destination of [0, 4, -1, undefined, 1.5]) assert.equal(order.edit('move', 0, destination), false);
+  order.edit('undo');
+  assert.deepEqual(indexes(), [1, 2, 0, 3]);
+});

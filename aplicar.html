@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'">
+  <title>Herramientas PDF · PDedalo</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="embedded-editor">
+<main>
+  <section id="apply-stage-view" class="stage" aria-labelledby="apply-title">
+    <h1 id="apply-title" class="poster" tabindex="-1">Dividir <em>PDF</em></h1>
+    <div class="meta">
+      <div class="meta-file">
+        <p id="apply-info" class="file-line"></p>
+        <p class="meta-links"><button class="text-button" type="button" data-pick="apply-file">Cambiar archivo</button></p>
+      </div>
+      <p id="sign-help" class="meta-help" hidden>Arrastra la firma sobre la página o enfócala y usa las flechas (Mayús para mover más).</p>
+    </div>
+    <div class="desk">
+    <div class="dropsheet">
+      <label for="apply-file">Elige un PDF</label>
+      <p class="dropsheet-hint">También puedes soltarlo aquí. Hasta 50 MB y 200 páginas.</p>
+      <span class="dropsheet-cta" aria-hidden="true">Elegir archivo</span>
+      <input id="apply-file" type="file" accept="application/pdf,.pdf" aria-describedby="apply-info" disabled>
+    </div>
+    <div class="workbench">
+    <div class="sheet options">
+    <div data-panel="dividir" hidden>
+      <fieldset>
+        <legend>Cómo dividir</legend>
+        <label class="check"><input type="radio" name="split-mode" value="ranges" checked> Por rangos (cada coma es un archivo)</label>
+        <label class="check"><input type="radio" name="split-mode" value="every"> Cada cierto número de páginas</label>
+        <label class="check"><input type="radio" name="split-mode" value="each"> Una página por archivo</label>
+      </fieldset>
+      <div id="split-value-box">
+        <label for="split-value" id="split-value-label">Rangos, por ejemplo 1–3, 4–7, 8</label>
+        <input id="split-value" type="text" maxlength="1600" placeholder="1–3, 4–7, 8" aria-describedby="apply-problem">
+      </div>
+    </div>
+
+    <div data-panel="pdf-imagenes" hidden>
+      <div class="fields">
+        <div><label for="image-format">Formato</label>
+          <select id="image-format"><option value="png">PNG (sin pérdida)</option><option value="jpeg">JPG (más ligero)</option></select></div>
+        <div><label for="image-dpi">Resolución</label>
+          <select id="image-dpi"><option value="96">96 ppp (pantalla)</option><option value="150" selected>150 ppp (recomendada)</option><option value="300">300 ppp (impresión)</option></select></div>
+        <div id="image-quality-box" hidden><label for="image-quality">Calidad JPG</label>
+          <select id="image-quality"><option value="alta" selected>Alta</option><option value="media">Media</option></select></div>
+      </div>
+    </div>
+
+    <div data-panel="marca" hidden>
+      <div class="fields">
+        <div><label for="stamp-kind">Tipo de marca</label>
+          <select id="stamp-kind"><option value="text">Texto</option><option value="image">Imagen</option></select></div>
+        <div id="stamp-text-box"><label for="stamp-text">Texto (hasta 100 caracteres)</label>
+          <input id="stamp-text" type="text" maxlength="100" value="BORRADOR"></div>
+        <div id="stamp-image-box" hidden><label for="stamp-image">Imagen PNG o JPG</label>
+          <input id="stamp-image" class="file-field" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg"></div>
+      </div>
+      <div class="fields">
+        <div><label for="stamp-opacity">Opacidad (5–100 %)</label><input id="stamp-opacity" type="number" min="5" max="100" step="5" value="25"></div>
+        <div><label for="stamp-angle">Giro (−90° a 90°)</label><input id="stamp-angle" type="number" min="-90" max="90" step="5" value="45"></div>
+        <div><label for="stamp-size">Tamaño (10–100 % del ancho)</label><input id="stamp-size" type="number" min="10" max="100" step="5" value="60"></div>
+        <div><label for="stamp-position">Posición</label>
+          <select id="stamp-position"><option value="center">Centro</option><option value="tl">Arriba a la izquierda</option><option value="tr">Arriba a la derecha</option><option value="bl">Abajo a la izquierda</option><option value="br">Abajo a la derecha</option></select></div>
+        <div id="stamp-color-box"><label for="stamp-color">Color</label>
+          <select id="stamp-color"><option value="gray">Gris</option><option value="red">Rojo</option><option value="blue">Azul</option><option value="black">Negro</option></select></div>
+      </div>
+      <p class="sheet-note">La marca de agua queda en la página como dibujo. No es una protección: cualquiera puede quitarla con otra herramienta.</p>
+    </div>
+
+    <div data-panel="superponer" hidden>
+      <label for="overlay-file">Segundo PDF (membrete, sello o fondo)</label>
+      <input class="file-field" id="overlay-file" type="file" accept="application/pdf,.pdf" aria-describedby="overlay-info">
+      <p id="overlay-info"></p>
+      <div class="fields">
+        <div><label for="overlay-layer">Capa</label>
+          <select id="overlay-layer"><option value="over">Encima del contenido</option><option value="under">Debajo del contenido</option></select></div>
+        <div><label for="overlay-opacity">Opacidad (5–100 %)</label><input id="overlay-opacity" type="number" min="5" max="100" step="5" value="100"></div>
+      </div>
+      <label class="check"><input id="overlay-repeat" type="checkbox" checked> Repetir la primera página del segundo PDF en todas las páginas</label>
+      <p id="overlay-note" class="sheet-note">«Debajo» no se ve si la página original tiene un fondo opaco. Las anotaciones del segundo PDF no se copian.</p>
+    </div>
+
+    <div data-panel="firmar" hidden>
+      <p class="sheet-note">Solo coloca una imagen de tu firma. No es una firma digital: no acredita tu identidad ni protege el documento.</p>
+      <h2>Tu firma</h2>
+      <p id="sign-pad-help">Dibuja con el ratón, el dedo o un lápiz. Si prefieres el teclado, carga una imagen.</p>
+      <canvas id="sign-pad" width="600" height="200" aria-label="Lienzo para dibujar la firma" aria-describedby="sign-pad-help"></canvas>
+      <div class="button-row">
+        <button id="sign-clear" type="button">Borrar</button>
+        <button id="sign-use" type="button">Usar la firma dibujada</button>
+      </div>
+      <label for="sign-image">O carga una imagen PNG o JPG de tu firma</label>
+      <input id="sign-image" class="file-field" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg">
+      <p id="sign-current" role="status"></p>
+      <div><label for="sign-size">Tamaño de la firma (5–80 % del ancho)</label>
+        <input id="sign-size" type="number" min="5" max="80" step="1" value="30"></div>
+    </div>
+
+    <div id="apply-range-box" hidden>
+      <label for="apply-range">Páginas (vacío = todas)</label>
+      <input id="apply-range" type="text" maxlength="1600" placeholder="2–4, 7" aria-describedby="apply-problem">
+    </div>
+
+    <p id="apply-problem" class="notice" data-state="error" role="status" hidden></p>
+    </div>
+    <section id="split-result" class="result" aria-labelledby="split-summary">
+      <h2 id="split-summary"></h2>
+      <ol id="split-parts" class="parts" aria-label="Archivos que se crearán"></ol>
+    </section>
+    <p id="image-summary" class="result" role="status" hidden></p>
+    <section id="apply-stage" class="sheet" aria-labelledby="apply-stage-title" hidden>
+      <div class="sheet-head">
+        <h2 id="apply-stage-title">Vista previa</h2>
+        <div class="button-row">
+          <button id="stage-prev" type="button">Anterior</button>
+          <span id="stage-label" role="status"></span>
+          <button id="stage-next" type="button">Siguiente</button>
+        </div>
+      </div>
+      <div id="stage-wrap" class="stage-wrap">
+        <canvas id="stage-canvas" aria-label="Vista previa de la página"></canvas>
+        <div id="sign-box" class="sign-box" tabindex="0" role="group" aria-label="Firma colocada. Usa las flechas para moverla." hidden><img id="sign-img" alt=""></div>
+      </div>
+    </section>
+    </div>
+    </div>
+    <div class="bar">
+      <p id="apply-status" class="bar-status" role="status">Elige un PDF para empezar.</p>
+      <div class="bar-group">
+        <button id="apply-cancel" type="button" hidden>Cancelar</button>
+        <button id="apply-save" class="primary" type="button" disabled>Guardar</button>
+      </div>
+      <progress id="apply-progress" aria-label="Progreso de la operación" hidden></progress>
+    </div>
+  </section>
+</main>
+<script src="lib/pdf-lib/vendor.js"></script>
+<script src="lib/jszip/vendor.js"></script>
+<script type="module" src="js/theme.js"></script>
+<script type="module" src="js/dropsheet.js"></script>
+<script type="module" src="js/apply-ui.js"></script>
+</body>
+</html>

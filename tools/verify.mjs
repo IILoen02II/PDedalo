@@ -3,6 +3,8 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { buildIdentity } from './build-identity.mjs';
+import { TOOLS } from '../js/tools-list.js';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const lock = JSON.parse(fs.readFileSync(path.join(root, 'lib/INTEGRITY.json')));
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json')));
@@ -12,11 +14,12 @@ for (const size of [16, 32, 48, 128]) {
   const bytes = fs.readFileSync(path.join(root, ref));
   if (bytes.readUInt32BE(16) !== size || bytes.readUInt32BE(20) !== size) throw new Error('Tamaño de icono incorrecto');
 }
-const identity = fs.readFileSync(path.join(root, 'assets/identity.css'), 'utf8');
-for (const [file, type] of [['space-grotesk.woff2', 'font/woff2'], ['space-mono.woff2', 'font/woff2'],
-  ['space-mono-bold.woff2', 'font/woff2'], ['icons/icon-128.png', 'image/png']]) {
-  const data = fs.readFileSync(path.join(root, 'assets', file)).toString('base64');
-  if (!identity.includes(`data:${type};base64,${data}`)) throw new Error('Ejecuta node tools/build-identity.mjs para actualizar assets/identity.css');
+const plain = text => text.replace(/\r\n/g, '\n');
+if (plain(fs.readFileSync(path.join(root, 'assets/identity.css'), 'utf8')) !== plain(await buildIdentity())) {
+  throw new Error('Ejecuta node tools/build-identity.mjs para actualizar assets/identity.css');
+}
+for (const { route, icon } of TOOLS) {
+  if (!fs.existsSync(path.join(root, 'assets/symbols', icon + '.svg'))) throw new Error(`Falta el icono de ${route}`);
 }
 const dynamicCall = /\b(?:eval|Function)\s*(?:\/\*[\s\S]*?\*\/\s*)*\(|\[\s*['"](?:eval|Function)['"]\s*\]\s*\(/;
 // lib/libreoffice usa new Function (Embind) y solo se carga en la página sandbox lo/sandbox.html.
@@ -51,7 +54,7 @@ for (const dir of ['js', 'batch', 'lo']) {
     if (result.status !== 0) throw new Error(result.stderr);
   }
 }
-for (const file of ['popup.html', 'tool.html', 'preview.html', 'organizar.html', 'componer.html', 'batch/batch.html', 'lo/sandbox.html']) {
+for (const file of ['popup.html', 'tool.html', 'preview.html', 'organizar.html', 'componer.html', 'aplicar.html', 'batch/batch.html', 'lo/sandbox.html']) {
   const html = fs.readFileSync(path.join(root, file), 'utf8');
   for (const [, ref] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
     if (/^(https?:|\/\/|javascript:)/i.test(ref) || !fs.existsSync(path.join(root, path.dirname(file), ref.split(/[?#]/)[0]))) throw new Error(`Referencia no local o ausente: ${ref}`);

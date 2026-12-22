@@ -4,6 +4,7 @@ import { deliveryToken, receiveFiles } from './receive-files.js';
 import { BATCH_LIMITS } from './config.js';
 import { openDocxTab } from './file-transfer.js';
 import { protectWork } from './work-guard.js';
+import { APPLY_TOOLS } from './apply-config.js';
 
 const $ = id => document.getElementById(id);
 for (const node of document.querySelectorAll('[data-text]')) node.textContent = T[node.dataset.text];
@@ -12,9 +13,10 @@ const frame = $('preview'), status = $('status'), progress = $('progress');
 const previewPanel = $('preview-panel'), removeFile = $('remove-file');
 const receivedList = $('received-files');
 const batchButton = $('docx-batch'), batchLink = $('docx-open-batch');
-const menu = $('main-tools'), docxView = $('docx-view'), token = deliveryToken();
+const docxView = $('docx-view'), token = deliveryToken();
 const dropZone = $('drop-zone');
 const dropFeedback = $('drop-feedback');
+const homeView = $('home-view'), docxStage = $('docx-stage');
 document.title = T.title;
 frame.title = T.preview;
 progress.setAttribute('aria-label', T.progress);
@@ -24,7 +26,7 @@ let incomingFile;
 let receivedFiles = [];
 let receiving = Boolean(token);
 if (typeof ResizeObserver === 'function') {
-  for (const id of ['number-editor', 'merge-editor', 'image-editor']) fitFrame($(id), 'body');
+  for (const id of ['number-editor', 'merge-editor', 'image-editor', 'apply-editor']) fitFrame($(id), 'body');
   fitFrame(frame, '#document');
 }
 protectWork(() => busy || receiving || Boolean(selected) || receivedFiles.length > 0);
@@ -72,10 +74,20 @@ function showRoute(focus = false) {
       numberEditor.contentWindow.location.replace(`organizar.html?embedded=1#${pdfMode}`);
     }
   }
+  const applyRoute = hash?.slice(1);
+  const showApply = Object.hasOwn(APPLY_TOOLS, applyRoute);
+  const applyEditor = $('apply-editor');
+  $('apply-view').hidden = !showApply;
+  if (showApply) {
+    if (!applyEditor.getAttribute('src')) applyEditor.src = `aplicar.html?embedded=1#${applyRoute}`;
+    else if (applyEditor.contentWindow?.location.hash !== '#' + applyRoute) {
+      applyEditor.contentWindow.location.replace(`aplicar.html?embedded=1#${applyRoute}`);
+    }
+  }
   const composeView = $('compose-view');
   const composeMode = hash === '#unir' ? 'unir' : hash === '#imagenes' ? 'imagenes' : '';
   const pdfTitles = { organizar: 'Organizar páginas', extraer: 'Extraer páginas', numerar: 'Numerar páginas' };
-  document.title = showDocx ? T.title : showNumber ? `${pdfTitles[pdfMode]} · PDedalo`
+  document.title = showDocx ? T.title : showApply ? `${APPLY_TOOLS[applyRoute].title} · PDedalo` : showNumber ? `${pdfTitles[pdfMode]} · PDedalo`
     : composeMode === 'unir' ? 'Unir PDF · PDedalo' : composeMode === 'imagenes' ? 'Imágenes a PDF · PDedalo' : 'PDedalo';
   composeView.hidden = !composeMode;
   let activeComposer;
@@ -88,8 +100,10 @@ function showRoute(focus = false) {
     }
   }
   docxView.hidden = !showDocx;
+  homeView.hidden = showDocx || showNumber || showApply || Boolean(composeMode);
+  document.body.classList.toggle('is-home', homeView.hidden === false);
   if (showDocx) engine?.prepare?.();
-  if (focus) (activeComposer ?? (showNumber ? numberEditor : showDocx ? $('single-title') : menu.querySelector('[data-tool-docx]')))?.focus();
+  if (focus) (activeComposer ?? (showApply ? applyEditor : showNumber ? numberEditor : showDocx ? $('single-title') : homeView.querySelector('a')))?.focus();
 }
 showRoute();
 window.addEventListener('hashchange', () => showRoute(true));
@@ -100,6 +114,7 @@ function showStatus(message, state = 'neutral') {
 function controls() {
   fileInput.disabled = busy || receiving || !engine;
   renderButton.disabled = busy || receiving || !selected || !engine;
+  docxStage.classList.toggle('has-file', Boolean(selected) || receivedFiles.length > 0);
   removeFile.hidden = !selected;
   removeFile.disabled = busy || receiving;
   batchButton.hidden = receivedFiles.length < 2;

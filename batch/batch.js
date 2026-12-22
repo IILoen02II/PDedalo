@@ -55,6 +55,7 @@ function showWarnings(row, messages) {
 }
 
 function controls() {
+  $('batch-stage').classList.toggle('has-file', Boolean(files.length || archive || controller));
   input.disabled = Boolean(controller || importing || !engine);
   zone.disabled = input.disabled;
   start.disabled = input.disabled || !files.length;

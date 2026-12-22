@@ -2,7 +2,7 @@
 
 _Última actualización: 2 de diciembre de 2026_
 
-PDedalo es una extensión de Chrome que convierte documentos DOCX e imágenes a PDF y permite organizar, extraer, numerar y unir páginas de PDF.
+PDedalo es una extensión de Chrome que convierte documentos DOCX e imágenes a PDF y permite organizar, extraer, numerar, unir, dividir, marcar, superponer y firmar visualmente páginas de PDF, o guardarlas como imágenes. La firma que dibujas solo vive en memoria mientras la usas; no se guarda.
 
 ## Datos que recopilamos
 
@@ -26,7 +26,7 @@ Si esta política cambia, se actualizará en esta página.
 
 _Last updated: December 2, 2026_
 
-PDedalo is a Chrome extension that converts DOCX documents and images to PDF and lets you organize, extract, number and merge PDF pages.
+PDedalo is a Chrome extension that converts DOCX documents and images to PDF and lets you organize, extract, number, merge, split, watermark, overlay and visually sign PDF pages, or save them as images. A signature you draw lives only in memory while you use it; it is not stored.
 
 ## Data we collect
 

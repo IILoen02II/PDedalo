@@ -4,6 +4,14 @@ Los PNG de `icons/` proceden de la imagen naranja proporcionada por el usuario. 
 
 Para reproducirlos durante el desarrollo, ejecuta `python tools/resize-icons.py ruta/al/icono-original.png` con Pillow disponible. Chrome y quienes instalen la beta reciben los PNG ya generados.
 
-Las fuentes WOFF2 locales son [Space Grotesk](https://github.com/google/fonts/tree/main/ofl/spacegrotesk) y [Space Mono](https://github.com/google/fonts/tree/main/ofl/spacemono). Sus avisos OFL están en esta carpeta. Se empaquetan el archivo variable de Space Grotesk y los archivos normal y negrita de Space Mono.
+## Fuentes
 
-`identity.css` se genera con `node tools/build-identity.mjs` a partir de los WOFF2 y del icono de 128 px. Incluye los datos locales para que la cabecera funcione con la CSP existente. La fuente, la distribución y la beta cargan esa misma hoja. El build incluye también los PNG, los WOFF2 y los avisos de licencia. `node tools/verify.mjs` comprueba que la hoja generada coincide con los archivos de origen.
+`fonts/` contiene [Familjen Grotesk](https://github.com/google/fonts/tree/main/ofl/familjengrotesk) (titulares, normal e itálica) y [Poppins](https://github.com/google/fonts/tree/main/ofl/poppins) (textos, 400, 500 y 600), descargadas de los paquetes `@fontsource` 5.3.1. Sus avisos OFL están en la misma carpeta.
+
+## Símbolos
+
+`symbols/` contiene los iconos de las herramientas y de los controles: [Material Symbols Sharp](https://github.com/google/material-design-icons) 0.51.0, con licencia Apache 2.0 (`symbols/LICENSE.txt`). Para añadir una herramienta, guarda aquí su SVG y usa el nombre del archivo como `icon` en `js/tools-list.js`. `brand-mark.svg` es el isotipo de PDedalo en un solo color.
+
+## Hoja generada
+
+`identity.css` se genera con `node tools/build-identity.mjs` a partir de las fuentes, los símbolos y el isotipo, y añade el grano del fondo. Los datos van incrustados para que todo funcione sin internet y con la CSP existente. La distribución solo necesita esa hoja y los avisos de licencia. `node tools/verify.mjs` comprueba que coincide con los archivos de origen y que cada herramienta tiene su símbolo.

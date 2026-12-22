@@ -85,7 +85,7 @@ try {
       if (await evaluate(expression)) return;
       await delay(100);
     }
-    throw new Error(`Tiempo agotado: ${expression}`);
+    throw new Error(`Tiempo agotado: ${expression} (estado: ${await evaluate("document.querySelector('#status')?.textContent")})`);
   }
   async function checkBatch() {
     const { JSZip } = createRequire(import.meta.url)('./fixture-utils.cjs');
@@ -177,10 +177,19 @@ try {
     assert.doesNotMatch(shown.rows.join(), /fuentes incrustadas|paginación de PDedalo/);
     await select([external, embedded]);
     assert.deepEqual(await warnings(), none);
-    await evaluate("document.querySelector('#start').click()");
-    await waitFor("document.querySelector('#results li:last-child').textContent.includes('Capturando página')");
-    assert.match((await warnings()).rows[0], /Se bloquearon/);
-    await evaluate("document.querySelector('#cancel').click()");
+    // Se cancela desde la propia página: con un DOCX de una hoja, el lote podría terminar antes de que llegue la orden.
+    const beforeCancel = await evaluate(`new Promise(resolve => {
+      const results = document.querySelector('#results');
+      new MutationObserver((_, observer) => {
+        if (!results.lastElementChild.textContent.includes('Capturando página')) return;
+        observer.disconnect();
+        const text = results.querySelector('.queue-warnings')?.textContent ?? '';
+        document.querySelector('#cancel').click();
+        resolve(text);
+      }).observe(results, { childList: true, subtree: true, characterData: true });
+      document.querySelector('#start').click();
+    })`);
+    assert.match(beforeCancel, /Se bloquearon/);
     await waitFor("document.querySelector('#status').textContent.startsWith('Lote cancelado.')");
     assert.deepEqual(await warnings(), none);
     console.log('Avisos del lote: generales una vez, propios en su fila, limpieza al cambiar la selección y al cancelar.');
@@ -214,9 +223,11 @@ try {
       await send('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code: name, windowsVirtualKeyCode: code });
     }
     await key('Tab', 9);
+    assert.equal(await evaluate("document.activeElement.classList.contains('brand')"), true);
+    await key('Tab', 9);
     assert.equal(await evaluate("document.activeElement.hasAttribute('data-theme-toggle')"), true);
     await key('Tab', 9);
-    assert.equal(await evaluate("document.activeElement.hasAttribute('data-tool-docx')"), true);
+    assert.equal(await evaluate("document.activeElement.matches('.tool-sheet[data-tool-docx]')"), true);
     assert.equal(await evaluate("getComputedStyle(document.activeElement).outlineWidth"), '2px');
     await key('Enter', 13);
     await waitFor("document.querySelector('#docx-view')?.hidden === false");

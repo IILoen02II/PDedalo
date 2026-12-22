@@ -10,6 +10,8 @@ function apply() {
     const label = theme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro';
     button.setAttribute('aria-label', label);
     button.title = label;
+    const visible = button.querySelector('[data-theme-label]');
+    if (visible) visible.textContent = theme === 'dark' ? 'Tema claro' : 'Tema oscuro';
   }
 }
 function set(value) {

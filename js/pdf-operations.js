@@ -35,7 +35,7 @@ export function readNumbering(position, value, count) {
   return { position, start };
 }
 
-function visibleBox(page) {
+export function visibleBox(page) {
   const media = page.getMediaBox(), crop = page.getCropBox();
   const x = Math.max(media.x, crop.x), y = Math.max(media.y, crop.y);
   const width = Math.min(media.x + media.width, crop.x + crop.width) - x;

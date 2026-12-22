@@ -15,7 +15,7 @@ export function createPageOrder(rotations) {
     get pages() { return pages; },
     get canUndo() { return history.length > 0; },
     get canRestore() { return outOfOrder(); },
-    edit(action, position) {
+    edit(action, position, destination) {
       if (action === 'undo') {
         if (!history.length) return false;
         pages = history.pop();
@@ -36,6 +36,9 @@ export function createPageOrder(rotations) {
         const target = position + (action === 'up' ? -1 : 1);
         if (!next[target]) return false;
         [next[position], next[target]] = [next[target], next[position]];
+      } else if (action === 'move') {
+        if (!Number.isInteger(destination) || !pages[destination] || destination === position) return false;
+        next.splice(destination, 0, ...next.splice(position, 1));
       } else return false;
       return commit(next);
     }

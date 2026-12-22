@@ -4,6 +4,7 @@ import { openComposeTab } from './file-transfer.js';
 import { deliveryToken, receiveFiles } from './receive-files.js';
 import { formatBytes } from './texts.js';
 import { protectWork } from './work-guard.js';
+import { setPoster } from './poster.js';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -40,6 +41,7 @@ function limitMessage() {
 
 function controls() {
   input.disabled = busy;
+  $('compose-stage')?.classList.toggle('has-file', selection.length > 0);
   if (drop) {
     drop.disabled = busy;
     drop.classList.toggle('is-compact', selection.length > 0);
@@ -84,6 +86,11 @@ function renderList() {
     const info = document.createElement('div');
     const name = document.createElement('strong');
     name.textContent = source.file.name;
+    const position = document.createElement('span');
+    position.className = 'sheet-position';
+    position.textContent = index + 1;
+    position.setAttribute('aria-hidden', 'true');
+    item.append(position);
     info.append(name);
     const details = document.createElement('small');
     details.textContent = imageMode ? `Página ${index + 1} · ${formatBytes(source.file.size)}`
@@ -95,6 +102,11 @@ function renderList() {
       thumbnail.alt = '';
       thumbnail.draggable = false;
       item.append(thumbnail);
+    } else {
+      const cover = document.createElement('span');
+      cover.className = 'icon file-icon';
+      cover.setAttribute('aria-hidden', 'true');
+      item.append(cover);
     }
     item.append(info);
     const actions = document.createElement('div');
@@ -255,7 +267,7 @@ async function initialize() {
   }
   const title = imageMode ? 'Imágenes a PDF' : 'Unir PDF';
   if (!popup) document.title = `${title} · PDedalo`;
-  $('compose-title').textContent = title;
+  setPoster($('compose-title'), title);
   save.textContent = imageMode ? 'Convertir a PDF' : 'Unir PDF';
   input.accept = imageMode ? '.jpg,.jpeg,.png,image/jpeg,image/png' : '.pdf,application/pdf';
   document.body.classList.toggle('embedded-editor', embedded);

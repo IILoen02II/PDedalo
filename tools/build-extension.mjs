@@ -4,18 +4,17 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const runtime = [
-  'manifest.json', 'popup.html', 'tool.html', 'preview.html', 'organizar.html', 'componer.html', 'styles.css', 'preview.css',
+export const runtime = [
+  'manifest.json', 'popup.html', 'tool.html', 'preview.html', 'organizar.html', 'componer.html', 'aplicar.html', 'styles.css', 'preview.css',
   'assets/README.md', 'assets/identity.css', 'assets/icons/icon-16.png', 'assets/icons/icon-32.png',
   'assets/icons/icon-48.png', 'assets/icons/icon-128.png',
-  'assets/space-grotesk.woff2', 'assets/space-mono.woff2', 'assets/space-mono-bold.woff2',
-  'assets/spacegrotesk-OFL.txt', 'assets/spacemono-OFL.txt',
+  'assets/fonts/familjengrotesk-OFL.txt', 'assets/fonts/poppins-OFL.txt', 'assets/symbols/LICENSE.txt',
   'batch/batch.html', 'batch/batch.js', 'batch/config.js', 'batch/texts.js',
   'js/compose-config.js', 'js/pdf-compose.js', 'js/compose-ui.js',
   'js/batch-runner.js', 'js/bootstrap.js', 'js/config.js', 'js/engine.js', 'js/engine-classic.js', 'js/engine-lo.js',
   'js/docx-normalize.js', 'js/docx-pagerefs.js', 'lo/sandbox.html', 'lo/sandbox.js', 'lo/worker-shim.js', 'js/handoff.js', 'js/pdf.js', 'js/popup.js',
   'js/page-editor.js', 'js/page-order.js', 'js/pagination.js', 'js/pdf-operations.js', 'js/file-transfer.js', 'js/printing.js', 'js/receive-files.js', 'js/rendering.js',
-  'js/texts.js', 'js/theme.js', 'js/tools-menu.js', 'js/ui.js', 'js/validation.js', 'js/work-guard.js', 'js/zip-check.js'
+  'js/texts.js', 'js/theme.js', 'js/poster.js', 'js/file-line.js', 'js/dropsheet.js', 'js/apply-config.js', 'js/apply-logic.js', 'js/apply-pdf.js', 'js/apply-ui.js', 'js/tools-list.js', 'js/tools-menu.js', 'js/ui.js', 'js/validation.js', 'js/work-guard.js', 'js/zip-check.js'
 ];
 
 export async function buildExtension(outputParent, mode = 'distribution') {

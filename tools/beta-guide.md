@@ -8,7 +8,7 @@ PDedalo convierte DOCX, organiza, extrae, numera y une páginas de PDF, y convie
 2. En Chrome, escribe `chrome://extensions` en la barra de direcciones y presiona Enter.
 3. Activa **Modo de desarrollador** y haz clic en **Cargar descomprimida**.
 4. Selecciona la carpeta **PDedalo Beta** que contiene `manifest.json`, junto a la carpeta **Ejemplos**.
-5. Abre el menú de extensiones de Chrome, fija **PDedalo Beta** y pulsa su icono. Las seis herramientas están disponibles desde el inicio.
+5. Abre el menú de extensiones de Chrome, fija **PDedalo Beta** y pulsa su icono. Las once herramientas están disponibles desde el inicio.
 
 No necesitas Node, Git ni terminal. No selecciones la carpeta que contiene el ZIP ni **Extraido**: entra hasta **PDedalo Beta**, donde `manifest.json` está directamente dentro. **Ejemplos** está fuera de la extensión.
 
