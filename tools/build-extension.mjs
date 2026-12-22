@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { copyFile, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,7 +12,8 @@ const runtime = [
   'assets/spacegrotesk-OFL.txt', 'assets/spacemono-OFL.txt',
   'batch/batch.html', 'batch/batch.js', 'batch/config.js', 'batch/texts.js',
   'js/compose-config.js', 'js/pdf-compose.js', 'js/compose-ui.js',
-  'js/batch-runner.js', 'js/bootstrap.js', 'js/config.js', 'js/engine.js', 'js/handoff.js', 'js/pdf.js', 'js/popup.js',
+  'js/batch-runner.js', 'js/bootstrap.js', 'js/config.js', 'js/engine.js', 'js/engine-classic.js', 'js/engine-lo.js',
+  'js/docx-normalize.js', 'js/docx-pagerefs.js', 'lo/sandbox.html', 'lo/sandbox.js', 'lo/worker-shim.js', 'js/handoff.js', 'js/pdf.js', 'js/popup.js',
   'js/page-editor.js', 'js/page-order.js', 'js/pagination.js', 'js/pdf-operations.js', 'js/file-transfer.js', 'js/printing.js', 'js/receive-files.js', 'js/rendering.js',
   'js/texts.js', 'js/theme.js', 'js/tools-menu.js', 'js/ui.js', 'js/validation.js', 'js/work-guard.js', 'js/zip-check.js'
 ];
@@ -22,7 +24,13 @@ export async function buildExtension(outputParent, mode = 'distribution') {
   const output = await mkdtemp(path.join(outputParent, `pdedalo-${mode}-`));
   const lock = JSON.parse(await readFile(path.join(root, 'lib/INTEGRITY.json'), 'utf8'));
   const notices = ['fast-png-MIT.txt', 'fflate-MIT.txt', 'pako-MIT.txt', 'setImmediate-MIT.txt'];
-  const files = new Set([...runtime, 'lib/INTEGRITY.json', 'lib/README.md',
+  // Motor LibreOffice (lib/libreoffice, fuera de Git): se exige y se comprueba su SHA-256.
+  const engine = lock.libreoffice.files.map(item => item.file);
+  for (const item of lock.libreoffice.files) {
+    const data = await readFile(path.join(root, item.file)).catch(() => { throw new Error('Falta el motor LibreOffice: ejecuta node tools/fetch-libreoffice.mjs'); });
+    if (createHash('sha256').update(data).digest('hex') !== item.sha256) throw new Error(`Motor alterado: ${item.file}`);
+  }
+  const files = new Set([...runtime, ...engine, ...lock.libreoffice.notices, 'lib/INTEGRITY.json', 'lib/README.md',
     ...lock.packages.flatMap(item => [item.file, item.licenseFile]),
     ...notices.map(file => `lib/third-party-licenses/${file}`)]);
   for (const file of files) {

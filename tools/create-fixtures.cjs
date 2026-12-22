@@ -135,6 +135,21 @@ async function save(name, zip) {
     'word/styles.xml': gdocsStyles,
     'word/settings.xml': gdocsSettings
   }));
+  // Índice de Word con números de página desfasados (el documento creció después de la
+  // última actualización) y tres secciones: portada, prólogo en romanos desde i y
+  // capítulos desde 1. Word muestra ii, 1 y 2 en el índice y 2 en la referencia cruzada.
+  const refSection = (pgNum = '') => `<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="400" w:footer="400"/>${pgNum}</w:sectPr>`;
+  const pageRef = (name, cached) => `<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGEREF ${name} \\h </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>${cached}</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>`;
+  const refEntry = (name, text, first = false, last = false) => `<w:p><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9000"/></w:tabs></w:pPr>` +
+    (first ? '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> TOC \\o "1-3" \\h \\z \\u </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>' : '') +
+    `<w:hyperlink w:anchor="${name}" w:history="1"><w:r><w:t>${text}</w:t></w:r><w:r><w:tab/></w:r>${pageRef(name, 9)}</w:hyperlink>${last ? '<w:r><w:fldChar w:fldCharType="end"/></w:r>' : ''}</w:p>`;
+  const refHeading = (id, name, text) => `<w:p><w:pPr><w:outlineLvl w:val="0"/></w:pPr><w:bookmarkStart w:id="${id}" w:name="${name}"/><w:r><w:rPr><w:b/><w:sz w:val="32"/></w:rPr><w:t>${text}</w:t></w:r><w:bookmarkEnd w:id="${id}"/></w:p>`;
+  const refBody = p('PORTADA SINTETICA') + `<w:p><w:pPr>${refSection()}</w:pPr></w:p>` +
+    p('INDICE SINTETICO') + refEntry('_Toc300', 'Prologo sintetico', true) + refEntry('_Toc100', 'Capitulo sintetico uno') + refEntry('_Toc200', 'Capitulo sintetico dos', false, true) + pageBreak +
+    refHeading(1, '_Toc300', 'Prologo sintetico') + `<w:p><w:pPr>${refSection('<w:pgNumType w:fmt="lowerRoman" w:start="1"/>')}</w:pPr></w:p>` +
+    refHeading(2, '_Toc100', 'Capitulo sintetico uno') + `<w:p><w:r><w:t xml:space="preserve">Vease el capitulo dos en la pagina </w:t></w:r>${pageRef('_Toc200', 7)}<w:r><w:t>.</w:t></w:r></w:p>` + pageBreak +
+    refHeading(3, '_Toc200', 'Capitulo sintetico dos');
+  await save('19-indice-desfasado-sintetico.docx', makeZip(refBody, refSection('<w:pgNumType w:start="1"/>')));
   await save('07-fuente-ausente-sintetico.docx', makeZip('<w:p><w:r><w:rPr><w:rFonts w:ascii="FuenteSinteticaInexistenteXYZ" w:hAnsi="FuenteSinteticaInexistenteXYZ"/></w:rPr><w:t>Fuente ausente: áéíóú ñÑ.</w:t></w:r></w:p>'));
   const damaged = path.join(out, '08-danado-sintetico.docx');
   if (!fs.existsSync(damaged)) fs.writeFileSync(damaged, Buffer.from('PK\x03\x04ZIP truncado sintético'));

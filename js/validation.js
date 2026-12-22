@@ -28,6 +28,8 @@ function internalTarget(name, target) {
   return resolved.join('/');
 }
 const raster = /\.(png|jpe?g|gif|webp|bmp)$/i;
+// Con keepLayout (LibreOffice) también se conservan imágenes vectoriales y fuentes incrustadas.
+const layoutMedia = /\.(emf|wmf|svg|tiff?|odttf|ttf|otf)$/i;
 async function inspectImage(bytes, name) {
   const type = /\.jpe?g$/i.test(name) ? 'image/jpeg' : `image/${name.split('.').pop().toLowerCase()}`;
   // Decodificar también puede consumir memoria antes de conocer las dimensiones.
@@ -40,7 +42,11 @@ async function inspectImage(bytes, name) {
   finally { bitmap?.close(); }
 }
 
-export async function prepareDocument(buffer, onProgress = () => {}) {
+// keepLayout: el destino es LibreOffice, que representa cuadros de texto VML, imágenes
+// vectoriales, vistas previas de objetos OLE y fuentes incrustadas. Se mantienen las mismas
+// protecciones (límites, relaciones externas, HTML incrustado, controles y binarios OLE),
+// pero no se aplanan ni se descartan esos elementos, y no se decodifican las imágenes.
+export async function prepareDocument(buffer, onProgress = () => {}, { keepLayout = false } = {}) {
   if (buffer.byteLength > L.inputBytes) throw new E('inputLimit');
   const entries = inspectZip(buffer);
   let zip;
@@ -70,12 +76,14 @@ export async function prepareDocument(buffer, onProgress = () => {}) {
           if (rel.getAttribute('TargetMode')?.toLowerCase() === 'external' || !target) { removed.add(rel.getAttribute('Id')); rel.remove(); external++; continue; }
           if (name === '_rels/.rels' && /\/officeDocument$/.test(rel.getAttribute('Type')) && target === 'word/document.xml') officeFound = true;
           const kind = rel.getAttribute('Type') || '';
-          if (!entries.has(target) || /\/(aFChunk|oleObject|package|control|font|attachedTemplate)$/.test(kind) || (/\/image$/.test(kind) && !raster.test(target))) { removed.add(rel.getAttribute('Id')); rel.remove(); omitted++; }
+          const blocked = keepLayout ? /\/(aFChunk|oleObject|package|control|attachedTemplate)$/ : /\/(aFChunk|oleObject|package|control|font|attachedTemplate)$/;
+          const image = keepLayout ? raster.test(target) || layoutMedia.test(target) : raster.test(target);
+          if (!entries.has(target) || blocked.test(kind) || (/\/image$/.test(kind) && !image)) { removed.add(rel.getAttribute('Id')); rel.remove(); omitted++; }
         }
       } else {
         // El renderizador delega los cuadros VML en foreignObject, excluido
         // del marco local. Conserva su texto en el flujo de Word.
-        for (const picture of [...xml.getElementsByTagNameNS(W, 'pict')]) {
+        for (const picture of keepLayout ? [] : [...xml.getElementsByTagNameNS(W, 'pict')]) {
           const boxes = [...picture.getElementsByTagNameNS(VML, 'textbox')];
           if (!boxes.length) continue;
           const text = xml.createElementNS(W, 'w:t');
@@ -87,7 +95,8 @@ export async function prepareDocument(buffer, onProgress = () => {}) {
           textBoxes += boxes.length;
         }
         for (const node of [...xml.getElementsByTagName('*')]) {
-          if (['altChunk', 'object', 'control', 'OLEObject', 'script', 'iframe'].includes(node.localName)) { node.remove(); omitted++; continue; }
+          // Con keepLayout se conserva w:object (su imagen de vista previa) sin el objeto OLE.
+          if ((keepLayout ? ['altChunk', 'control', 'OLEObject', 'script', 'iframe'] : ['altChunk', 'object', 'control', 'OLEObject', 'script', 'iframe']).includes(node.localName)) { node.remove(); omitted++; continue; }
           // VML y otros XML pueden incluir referencias que no usan .rels.
           for (const attr of [...node.attributes]) {
             if (['src', 'href'].includes(attr.localName.toLowerCase())) { node.removeAttributeNode(attr); external++; }
@@ -100,8 +109,10 @@ export async function prepareDocument(buffer, onProgress = () => {}) {
       }
       xmlParts.set(name, xml);
     } else if (raster.test(name)) {
-      await inspectImage(bytes, name);
+      if (!keepLayout) await inspectImage(bytes, name);
       images++;
+      clean.file(name, bytes);
+    } else if (keepLayout && layoutMedia.test(name)) {
       clean.file(name, bytes);
     } else { omitted++; }
     // Mantiene la interfaz receptiva entre partes, sin prometer cancelar XML/ZIP síncrono.
@@ -130,10 +141,10 @@ export async function prepareDocument(buffer, onProgress = () => {}) {
     }
     clean.file(name, new XMLSerializer().serializeToString(xml));
   }
-  const warnings = [T.fontWarning, T.paginationWarning];
+  const warnings = keepLayout ? [T.loFontWarning, T.loPaginationWarning] : [T.fontWarning, T.paginationWarning];
   if (external) warnings.push(T.external(external));
   if (omitted) warnings.push(T.omitted(omitted));
-  if (images) warnings.push(T.images(images));
+  if (images && !keepLayout) warnings.push(T.images(images));
   if (textBoxes) warnings.push(T.textBoxes(textBoxes));
   // Paquete temporal saneado solo en memoria. STORE evita recomprimir contenido.
   const data = await clean.generateAsync({ type: 'arraybuffer', compression: 'STORE' });

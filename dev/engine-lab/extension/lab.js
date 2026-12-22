@@ -14,9 +14,9 @@ converter.initialize().then(() => {
 }, error => { state.error = String(error?.message ?? error); log('error ' + state.error); });
 
 const toBase64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s); };
-globalThis.labConvert = async (base64, name) => {
+globalThis.labConvert = async (base64, name, filterOptions) => {
   const input = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
   const t = performance.now();
-  const result = await converter.convert(input, { outputFormat: 'pdf' }, name);
+  const result = await converter.convert(input, { outputFormat: 'pdf', filterOptions }, name);
   return { ms: Math.round(performance.now() - t), pdf: toBase64(new Uint8Array(result.data)), memMB: Math.round((performance.memory?.usedJSHeapSize ?? 0) / 1048576) };
 };

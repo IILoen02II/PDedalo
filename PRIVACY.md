@@ -9,7 +9,7 @@ PDedalo es una extensión de Chrome que convierte documentos DOCX e imágenes a 
 **Ninguno.** PDedalo no recopila, transmite, vende ni comparte datos personales ni el contenido de tus archivos.
 
 - Todos los archivos se procesan **únicamente en tu dispositivo**, dentro del navegador.
-- La extensión no se conecta a ningún servidor: su política de seguridad bloquea toda conexión de red (`connect-src 'none'`).
+- La extensión no se conecta a ningún servidor: su política de seguridad bloquea toda conexión de red (`connect-src 'none'`). La página aislada del motor LibreOffice, que convierte los DOCX, solo puede leer archivos incluidos en la propia extensión.
 - No usa analíticas, cookies, publicidad ni servicios de terceros.
 
 ## Almacenamiento local
@@ -33,7 +33,7 @@ PDedalo is a Chrome extension that converts DOCX documents and images to PDF and
 **None.** PDedalo does not collect, transmit, sell or share personal data or the contents of your files.
 
 - All files are processed **only on your device**, inside the browser.
-- The extension does not connect to any server: its security policy blocks all network connections (`connect-src 'none'`).
+- The extension does not connect to any server: its security policy blocks all network connections (`connect-src 'none'`). The sandboxed LibreOffice engine page, which converts DOCX files, can only read files bundled with the extension.
 - It uses no analytics, cookies, advertising or third-party services.
 
 ## Local storage

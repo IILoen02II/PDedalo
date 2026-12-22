@@ -11,8 +11,8 @@ export const T = Object.freeze({
   progress: 'Progreso de la operación',
   render: 'Representar documento', download: 'Descargar PDF', print: 'Guardar mediante impresión',
   preview: 'Vista previa', previewHelp: 'Revisa las páginas y las advertencias antes de exportar.',
-  raster: 'El PDF automático contiene páginas rasterizadas: no ofrece texto seleccionable.',
-  printing: 'Guardar mediante impresión puede conservar texto seleccionable, pero no corrige errores de representación del DOCX.',
+  raster: 'La descarga usa LibreOffice incluido en la extensión: el PDF conserva el texto seleccionable. Si se usa el motor básico de respaldo (se avisa), las páginas son imágenes.',
+  printing: 'Guardar mediante impresión imprime la vista previa; con LibreOffice, la descarga directa da mejor calidad.',
   fidelity: 'Ninguna de las dos opciones garantiza una copia idéntica del original.',
   open: 'Abrir herramienta', idle: 'Selecciona un documento para comenzar.',
   selected: 'Archivo listo para validar y representar.', reading: 'Leyendo y validando el contenedor DOCX…',
@@ -42,6 +42,11 @@ export const T = Object.freeze({
   omitted: n => `Se omitieron ${n} elementos no admitidos por seguridad (HTML incrustado, objetos o imágenes no rasterizadas, entre otros). Puede faltar contenido.`,
   fontWarning: 'Las fuentes incrustadas están desactivadas. Se usan fuentes instaladas y sustituciones; comprueba los saltos y los caracteres.',
   paginationWarning: 'La paginación de PDedalo puede diferir de Word. Revisa los saltos antes de exportar.',
+  loFontWarning: 'LibreOffice usa sus fuentes incluidas y las incrustadas en el documento. Arial, Times New Roman, Courier New, Calibri y Cambria se sustituyen por equivalentes con las mismas medidas; otras fuentes pueden cambiar de aspecto.',
+  loPaginationWarning: 'El número de páginas y algunos saltos pueden diferir de Word, sobre todo con tablas largas o muchas secciones. Los números del índice se calculan con la paginación de este PDF.',
+  loPageRefs: 'No se pudieron calcular los números de página del índice; se muestran los guardados en el documento.',
+  loOversize: 'Hay imágenes o dibujos más grandes que la hoja: LibreOffice los recorta al borde. Revisa esas páginas.',
+  loFallback: 'El motor LibreOffice no respondió a tiempo o falló con este documento. Se usó el motor básico: páginas como imágenes y paginación menos fiel.',
   autoPages: n => `Se añadieron ${n} páginas separando bloques completos de contenido.`,
   textBoxes: n => `Se conservó como texto lineal el contenido de ${n} cuadros de Word antiguos. Su posición y decoración pueden cambiar.`,
   overflow: pages => `Posible recorte o solapamiento en páginas: ${pages.join(', ')}. La descarga por imágenes se detendrá si el problema persiste. La impresión puede redistribuir el contenido; revisa su vista previa.`,
@@ -56,7 +61,7 @@ export const T = Object.freeze({
 // La sustitución de fuentes y la paginación se avisan en todos los documentos.
 // En un lote se muestran una vez; el resto corresponde a cada archivo.
 export function documentWarnings(warnings) {
-  return warnings.filter(text => text !== T.fontWarning && text !== T.paginationWarning);
+  return warnings.filter(text => ![T.fontWarning, T.paginationWarning, T.loFontWarning, T.loPaginationWarning].includes(text));
 }
 export function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`;

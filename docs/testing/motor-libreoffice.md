@@ -1,6 +1,6 @@
 # Prueba de viabilidad: LibreOffice WebAssembly como motor DOCX
 
-Fecha: **13 de diciembre de 2026**. Rama `feature/docx-engine`. Estado: **viable dentro de la extensión; pendiente de decisión sobre tamaño y fidelidad de paginación**. No se modificó el motor de producción ni el paquete de la tienda.
+Fecha: **13 de diciembre de 2026**; integración y números del índice: **16 de diciembre de 2026**. Rama `feature/docx-engine`. Estado: **integrado en la pestaña DOCX a PDF y en el lote, con el motor anterior como respaldo; probado de extremo a extremo en Chrome con ventana** (ver [Prueba en la extensión](#prueba-en-la-extensión)). El popup sigue usando el motor anterior.
 
 ## Qué se probó
 
@@ -47,9 +47,53 @@ Reproducido en `18-estilo-google-docs-sintetico.docx`: Word 4 hojas; LibreOffice
 
 Lo que queda en el TOGAF (29 hojas frente a 30; 20/30 hojas empiezan igual): cortes de hoja distintos en tablas largas (hojas 7, 17 y 20) y en las hojas horizontales 23–28, que se acumulan hasta una hoja menos. Cumple 30 ± 1 hojas, pero no el otro límite fijado (90 % de las hojas empezando a ±2 líneas de Word), por lo que la integración debe avisar de que el número de páginas puede variar respecto a Word.
 
-## Pendiente antes de decidir
+## Números de página del índice
 
+Caso: documento de Word real (29 páginas, 3 secciones, numeración reiniciada en la segunda) cuyo índice se guardó sin actualizar. Word recalcula los campos `PAGEREF` al exportar a PDF; LibreOffice muestra los números guardados (2, 2, 3, 3, 5… en lugar de 3, 3, 4, 5, 6…). LibreOffice ya coloca cada título en la misma hoja que Word.
+
+| Opción probada | Resultado |
+| --- | --- |
+| `.uno:UpdateAllIndexes` antes de exportar (parche del worker) | Números correctos, pero regenera el índice: aplica la numeración del estilo «TDC 1» que Word anula en cada entrada («2.2», «2.3»…) y cambia espacios. Descartado |
+| Quitar los marcadores del campo TOC | Se pierden números y parte del texto del índice. Descartado |
+| Dos conversiones: marcadores propios exportados como destinos del PDF, número impreso calculado por sección y relleno de los `PAGEREF` (`js/docx-pagerefs.js`) | Los 12 títulos del índice y las listas de tablas e ilustraciones con el número de Word (incluida «Bibliografía», 28; sin la corrección: 2, 2, 3, 3, 5…), el índice conserva su formato y las 29 hojas. Medido en el laboratorio; falta repetirlo en la extensión real. Igual que Word: no regenera el índice, solo los números |
+
+Detalles: LibreOffice exporta los marcadores como destinos con nombre con la opción `ExportBookmarksToPDFDestination` (en JSON en `filterOptions`), pero no los que empiezan por «_» de forma utilizable, así que se añaden marcadores `PDedaloRefN` junto a cada destino y `PDedaloSecN` al principio de cada sección. El número impreso sigue `w:pgNumType` (inicio y formato: decimal, romanos, letras). Un `PAGEREF` con `\p` o con un formato numérico propio no se toca. Sintético: `19-indice-desfasado-sintetico.docx` (Word: ii, 1 y 2 en el índice y 2 en la referencia cruzada; igual en la prueba).
+
+## Bloqueos
+
+1. **Exportación a PDF con imágenes (resuelto).** El paquete reserva 4 hilos. Al exportar un documento con muchas imágenes, LibreOffice pide otro hilo mientras el hilo principal espera; el hilo nuevo nunca arranca y la conversión se cuelga (la segunda conversión del documento real, 3 de 3 veces). Con 16 hilos reservados: 9 de 9 conversiones correctas, 1,5–4,3 s. Pero el **arranque** seguía atascándose de vez en cuando (ver el punto de «Pendiente» y el siguiente apartado); con **32** hilos reservados (parche documentado en [lib/libreoffice-notices](../../lib/libreoffice-notices/README.md)): 0 atascos en 44 arranques seguidos (con 16: 1 de 14 en la misma prueba, y ≈ 1 de cada 8 en las repeticiones de lotes), a costa de 0,2 s más de arranque (2,3 s frente a 2,1 s). Cuenta de workers durante el atasco: igual que en un arranque normal (17), es decir, la reserva ya estaba creada y se quedó corta, no ausente.
+2. **Arranque atascado (resuelto en la integración; la causa era la visibilidad, no la carga ni la batería).** El arranque de LibreOffice (`Initializing LibreOfficeKit...`) no termina si su marco está oculto (`display:none`, `visibility:hidden` o dentro de un contenedor así) o si la pestaña se oculta mientras arranca, y **no se recupera al volver**. Es lo que se veía antes como arranques de 15 minutos: las pruebas sin ventana y la vista previa oculta cumplían esa condición. Con el marco visible el arranque tarda 1–2 s. Con la pestaña oculta y el motor ya arrancado, la conversión sí termina.
+3. **`SharedArrayBuffer` en el marco (resuelto).** La página sandbox tiene origen opaco y, aunque la página que la contiene está aislada (COOP/COEP), no hereda el aislamiento: el worker fallaba con `SharedArrayBuffer transfer requires self.crossOriginIsolated`. Hace falta `allow="cross-origin-isolated *"` en el marco (sin el `*` no basta).
+4. **Vista previa con la pestaña oculta (resuelto).** pdf.js dibuja con `requestAnimationFrame`, que Chrome pausa en pestañas ocultas; con `intent: 'print'` no lo usa.
+
+Integración resultante (`js/engine-lo.js`):
+
+- El marco del motor se crea en la página de nivel superior (`tool.html`, `batch/batch.html`), nunca dentro del panel oculto de la vista previa. La sandbox acepta mensajes por origen, no por ventana, y responde a esa página.
+- Solo se lanza con la pestaña visible; si se oculta antes de terminar el arranque, se relanza al volver (~2 s). Con la pestaña oculta de principio, espera a que se muestre.
+- El arranque se intenta hasta 3 veces (límites de 20, 40 y 60 s, que solo cuentan con la pestaña visible); cada conversión tiene 120 s.
+- Si se superan o el motor falla, se retira el marco y se convierte con el motor anterior, con un aviso. Tras dos fallos seguidos no se vuelve a intentar en esa pestaña.
+
+## Prueba en la extensión
+
+Chrome 159 en Windows 11 (i5-1135G7, 4 núcleos), ventana visible y perfil temporal, sin red. Se cargó la extensión construida (`node tools/build-extension.mjs development`) y se usó la interfaz real: elegir archivo, convertir y descargar.
+
+| Caso | Resultado |
+| --- | --- |
+| Arranque del motor (pestaña visible, 32 hilos) | 2,1–2,5 s con perfil nuevo; ≈ 2,1 s con perfil persistente |
+| Documento real de 29 páginas (dos conversiones por el índice), individual | 6,5 s el motor; 10–12 s de clic a descarga con arranque |
+| Lote de 3 documentos (el anterior, el sintético 19 y el 01) | ≈ 12 s; ZIP con los 3 PDF |
+| Sintéticos 19, 17 y 01 | 1,3 s, 0,3 s y 0,07 s con el motor ya arrancado |
+| Números del índice y listas de tablas e ilustraciones frente a Word | Las 33 líneas coinciden; el sintético 19 también (ii, 1, 2 y 2) |
+| Texto del PDF | Seleccionable (pdf.js lo extrae) |
+| Arranque forzado a fallar (límite de 1 s) | Se usa el motor anterior y se avisa; el PDF se descarga |
+| Pestaña ocultada durante el arranque o abierta en segundo plano | Se relanza al mostrarla y queda listo en 2–3 s |
+| Conversión con la pestaña oculta (documento de 29 páginas) | Termina en ≈ 54 s, frente a 6,5 s visible; sin ella se colgaba |
+
+Con los avisos de uso: fuentes sustituidas y paginación que puede diferir de Word (el motor los muestra siempre); además, relaciones externas bloqueadas cuando las hay.
+
+## Pendiente
+
+- **Arranque que se atasca muy de vez en cuando (≈ 1 % con 32 hilos; los reintentos lo recuperan).** Con 32 hilos: 1 atasco en 94 arranques (44 y 30 sin atascos con la pestaña libre y un perfil nuevo o persistente; 1 de 20 con la página principal ocupada 4 s). Antes: Con 16 hilos reservados, en ≈ 1 de cada 8–14 arranques con la pestaña visible LibreOffice se quedaba en `Initializing LibreOfficeKit...` (confirmado con el registro del motor) y acababa en el motor anterior a los 90 s (lotes de ≈ 134 s en lugar de ≈ 12 s); más frecuente con el equipo cargado o en batería. Con 32: 0 de 44. El arranque se reintenta además a los 20 s con un marco nuevo.
 - Memoria máxima del proceso con documentos grandes (no se midió: `performance.memory` no incluye la memoria WASM).
-- Comportamiento en el popup: cargar 236 MB allí es arriesgado; la conversión DOCX debería ir a la pestaña completa.
-- Revisión de licencias de todos los componentes incluidos en la compilación y del texto de avisos.
+- Popup: sigue con el motor anterior (`preview.html?motor=basico`); cargar 236 MB y ~1 GB de memoria allí es arriesgado. Falta decidir si su botón Convertir pasa la conversión a la pestaña.
 - Alternativa más pequeña (compilación propia o ZetaOffice) si el tamaño no se acepta.

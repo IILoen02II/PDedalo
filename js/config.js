@@ -13,7 +13,11 @@ export const LIMITS = Object.freeze({
   assetWaitMs: 15000,
   scale: 2,
   jpegQuality: 0.92,
-  overflowTolerancePx: 3
+  overflowTolerancePx: 3,
+  // Motor LibreOffice: tiempo máximo de arranque y de cada conversión antes de usar el básico.
+  loInitAttemptMs: 20_000, // arranque normal: 1-3 s; a veces se queda atascado y reintentar lo resuelve
+  loInitAttempts: 3,
+  loConvertMs: 120_000
 });
 
 export const BATCH_LIMITS = Object.freeze({

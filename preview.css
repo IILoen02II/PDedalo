@@ -5,6 +5,12 @@ html, body { margin: 0; background: #eee; }
 /* El motor usa overflow:hidden. Lo hacemos visible para evidenciar recortes. */
 #document section.docx { overflow: visible !important; box-shadow: none; }
 #document a { pointer-events: none; cursor: default; }
+/* Vista previa del motor LibreOffice: imágenes de las páginas del PDF. */
+@media screen {
+  #document .lo-wrapper { display: flex; flex-flow: column; align-items: center; gap: 20px; padding: 20px; background: #808080; }
+  #document .lo-wrapper > section.docx { background: white; box-shadow: 0 0 10px rgba(0, 0, 0, .5); }
+}
+#document .lo-wrapper > section.docx > img { display: block; width: 100%; height: 100%; }
 @media print {
   html, body { background: white; margin: 0; }
   /* Un bloque anterior a la primera hoja con nombre crea una hoja inicial vacía. */

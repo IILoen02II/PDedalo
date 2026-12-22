@@ -20,7 +20,7 @@ node dev/engine-lab/tools/browser.mjs .build/engine-lab/ext .build/engine-lab/br
 node dev/engine-lab/tools/analyze.mjs .build/engine-lab/browser/17-dibujos-anclados-sintetico.pdf
 ```
 
-`browser.mjs` abre Chrome sin red (`--host-resolver-rules=MAP * ~NOTFOUND`), carga la extensión de laboratorio y convierte cada DOCX en la página sandbox. `analyze.mjs` lista páginas, tamaños, caracteres de texto y la posición de cada imagen en puntos, con origen arriba a la izquierda. `convert.mjs` hace la misma conversión en Node (`LO_PKG=<carpeta del paquete>`).
+`browser.mjs` abre Chrome sin red (`--host-resolver-rules=MAP * ~NOTFOUND`), carga la extensión de laboratorio y convierte cada DOCX en la página sandbox. Variables: `LAB_NORMALIZE=1` aplica `js/docx-normalize.js`; `LAB_PAGEREFS=1` rellena los números de página del índice con `js/docx-pagerefs.js` (dos conversiones) y `LAB_KEEP=1` guarda el DOCX resultante; `LAB_WAIT` y `LAB_CONVERT` fijan los tiempos máximos en ms. La extensión del laboratorio usa el paquete sin parches (4 hilos), que puede bloquearse al exportar documentos con muchas imágenes; la extensión real usa `lib/libreoffice`. `analyze.mjs` lista páginas, tamaños, caracteres de texto y la posición de cada imagen en puntos, con origen arriba a la izquierda. `convert.mjs` hace la misma conversión en Node (`LO_PKG=<carpeta del paquete>`).
 
 ## Por qué una página sandbox
 

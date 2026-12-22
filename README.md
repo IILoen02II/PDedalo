@@ -73,21 +73,25 @@ With one DOCX, choose **Convertir a PDF**. With several, **Convertir N archivos*
 
 The popup, the single-document view and the batch tab show conversion warnings, such as omitted elements or blocked external references. In a batch, general warnings appear once and the rest are tied to their file. Review them before using the PDF.
 
-Use **Abrir conversión en una pestaña nueva** to continue in the full tool without selecting files again. With a single DOCX, you can preview and print it there. The preview stays hidden until a valid document is ready. The automatic DOCX PDF contains rasterized page images: its text is not selectable or searchable. **Guardar mediante impresión** opens Chrome's print dialog and can preserve selectable text. Check paper size, scale, margins and browser headers and footers before saving.
+Use **Abrir conversión en una pestaña nueva** to continue in the full tool without selecting files again. With a single DOCX, you can preview and print it there. The preview stays hidden until a valid document is ready.
+
+The DOCX to PDF tab and the batch tab convert with **LibreOffice bundled in the extension**: the PDF keeps selectable text, and table-of-contents page numbers are recalculated the way Word does on export. The engine starts when you open the conversion and takes a few seconds the first time. If it does not respond in time, the previous engine is used and you are warned. The popup always uses the previous engine, whose PDF contains rasterized page images: its text is not selectable or searchable. **Guardar mediante impresión** opens Chrome's print dialog with the preview; check paper size, scale, margins and browser headers and footers before saving.
 
 The other PDF tools open in full tabs. Their shared navigation keeps the six tools visible, with up to four buttons per row where space allows. A normal click changes tools in the same tab; Organize, Extract and Number retain the loaded PDF and compatible edits. The popup retains **Volver al menú**. Explicit new-tab links transfer supported selections and their order locally.
 
 ## Conversion limitations
 
-DOCX is rendered as HTML/CSS with docx-preview, rather than with Word's layout engine. Pagination, margins, fonts, tables, headers, footers and complex content can differ from Word. Mixed portrait and landscape sections are handled where their layout can be identified, but this does not guarantee the original page count or positioning.
+LibreOffice is not Word: the page count and some breaks can differ, especially with long tables or many sections, and Microsoft fonts are replaced by metric-compatible equivalents. Images larger than the page are clipped at the edge (with a warning). See the [LibreOffice engine test](docs/testing/motor-libreoffice.md).
 
-**Anchored drawings remain a known unresolved issue.** Positions relative to a page, column or paragraph, offsets and text wrapping are not fully reproduced. Images can move, overlap or be clipped; this has been reproduced with a synthetic document and compared with Word. Automatic export stops when it detects clipping risk, but detection is heuristic and cannot catch every problem. Printing can also move or clip content and does not repair the rendering. Neither output guarantees an identical copy of the original. Compare important results with their source; a matching page count is not proof of fidelity.
+The previous engine renders DOCX as HTML/CSS with docx-preview. With it, pagination, margins, fonts, tables, headers, footers and complex content can differ more from Word. Mixed portrait and landscape sections are handled where their layout can be identified, but this does not guarantee the original page count or positioning.
+
+**With the previous engine, anchored drawings remain a known unresolved issue.** Positions relative to a page, column or paragraph, offsets and text wrapping are not fully reproduced. Images can move, overlap or be clipped; this has been reproduced with a synthetic document and compared with Word. Automatic export stops when it detects clipping risk, but detection is heuristic and cannot catch every problem. Printing can also move or clip content and does not repair the rendering. Neither output guarantees an identical copy of the original. Compare important results with their source; a matching page count is not proof of fidelity.
 
 See [known limitations](LIMITACIONES.md) for technical limits and unsupported features.
 
 ## Dependencies
 
-Bundled dependencies are docx-preview 0.4.1, html2canvas 1.4.1, jsPDF 4.2.1, JSZip 3.10.2, PDF.js 6.5.438 and pdf-lib 1.17.1. See [libraries and license notices](lib/README.md). Space Grotesk and Space Mono are local, including their licenses; see [visual resources](assets/README.md).
+Bundled dependencies are LibreOffice 24.8 compiled to WebAssembly (`@matbee/libreoffice-converter` 2.7.2, MPL-2.0), docx-preview 0.4.1, html2canvas 1.4.1, jsPDF 4.2.1, JSZip 3.10.2, PDF.js 6.5.438 and pdf-lib 1.17.1. See [libraries and license notices](lib/README.md) and [LibreOffice notices and source code](lib/libreoffice-notices/README.md). The LibreOffice engine (about 240 MB) is not versioned: `node tools/fetch-libreoffice.mjs` downloads it from the npm registry, checks its hashes and applies two documented patches. Space Grotesk and Space Mono are local, including their licenses; see [visual resources](assets/README.md).
 
 The runtime includes a reproducible JSZip derivative that rejects string callbacks with a `TypeError` while retaining function callbacks. The upstream distribution is excluded from runtime packaging. The [patch script](tools/patch-jszip.mjs) verifies original and derivative SHA-256 hashes against [INTEGRITY.json](lib/INTEGRITY.json); the [restore script](tools/restore-vendor.ps1) obtains the pinned source and applies the patch.
 

@@ -72,6 +72,8 @@ function controls() {
 }
 function connect() {
   engine = frame.contentWindow?.engine;
+  // LibreOffice tarda unos segundos en arrancar: se inicia al abrir el lote.
+  engine?.prepare?.();
   controls();
 }
 frame.addEventListener('load', () => { connect(); if (!engine) showStatus(T.engine, 'error'); });

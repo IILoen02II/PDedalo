@@ -3,7 +3,7 @@ import { BATCH_LIMITS as L } from './config.js';
 
 export const B = Object.freeze({
   title: 'Conversión por lotes',
-  notice: 'El ZIP reúne los PDF generados. Las páginas son imágenes y su texto no se puede seleccionar.',
+  notice: 'El ZIP reúne los PDF generados con LibreOffice, con texto seleccionable. Si se usa el motor básico de respaldo (se avisa), las páginas son imágenes.',
   select: `O elige archivos · Máx. ${L.files} · ${formatBytes(L.inputBytes)} en total`,
   drop: 'Suelta varios .docx',
   start: 'Convertir lote', cancel: 'Cancelar', download: 'Descargar todo (.zip)',

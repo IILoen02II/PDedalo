@@ -88,6 +88,7 @@ function showRoute(focus = false) {
     }
   }
   docxView.hidden = !showDocx;
+  if (showDocx) engine?.prepare?.();
   if (focus) (activeComposer ?? (showNumber ? numberEditor : showDocx ? $('single-title') : menu.querySelector('[data-tool-docx]')))?.focus();
 }
 showRoute();
@@ -146,6 +147,8 @@ async function operation(task, fallback, trigger, next = trigger) {
 }
 function connect() {
   engine = frame.contentWindow?.engine || null;
+  // LibreOffice tarda unos segundos en arrancar: se inicia al abrir la conversión DOCX.
+  if (!docxView.hidden) engine?.prepare?.();
   controls();
   openIncomingFile();
 }

@@ -38,3 +38,7 @@ Thumbs.db
 
 # Capturas para la ficha de Chrome Web Store
 store-screenshots/
+
+# Motor LibreOffice (~240 MB): node tools/fetch-libreoffice.mjs lo reconstruye
+lib/libreoffice/
+lib/libreoffice.tmp/

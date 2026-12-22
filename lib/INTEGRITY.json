@@ -67,5 +67,61 @@
       "tarball": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-6.5.438.tgz",
       "sha256": "1e64c8240e54735ec5913b37acd5134747799cb8c6bb3777c70adbc01232d2aa"
     }
-  ]
+  ],
+  "libreoffice": {
+    "name": "@matbee/libreoffice-converter",
+    "version": "2.7.2",
+    "license": "MPL-2.0",
+    "tarball": "https://registry.npmjs.org/@matbee/libreoffice-converter/-/libreoffice-converter-2.7.2.tgz",
+    "tarballSha256": "14d670936fe220ee49becbfd40bf233ceabb94981fa9987fccde345449ee2c3a",
+    "source": "https://github.com/matbeedotcom/libreoffice-document-converter",
+    "note": "No se versiona (soffice.wasm supera el límite de archivo de GitHub). node tools/fetch-libreoffice.mjs lo reconstruye y verifica. Parches: 32 hilos reservados en lugar de 4 (con 4, la exportación a PDF se bloquea; con 16, el arranque se atasca en ≈ 1 de cada 10 intentos; con 32, 0 de 44, al pedir un hilo nuevo mientras el hilo principal espera) y registro interno silenciado.",
+    "notices": ["lib/libreoffice-notices/README.md", "lib/libreoffice-notices/MPL-2.0.txt", "lib/libreoffice-notices/LibreOffice-24.8-LICENSE.xml"],
+    "files": [
+      {
+        "file": "lib/libreoffice/soffice.js",
+        "originalFile": "wasm/soffice.js",
+        "originalSha256": "b67acadcb30171e6ec018754fcbe5b527443a3ef1c84f352e29aecff6d210e43",
+        "patch": {
+          "from": "var pthreadPoolSize=4;",
+          "to": "var pthreadPoolSize=32;"
+        },
+        "sha256": "2f4299cd88fa920b80aa536392af751c640bb3cf976c09c046838234c4eb143d"
+      },
+      {
+        "file": "lib/libreoffice/soffice.wasm",
+        "originalFile": "wasm/soffice.wasm",
+        "originalSha256": "ea3d8f3b69bd1e586a8ea973e0dfa61c758612fcc529dc94ac2e30519f8b4f7b",
+        "sha256": "ea3d8f3b69bd1e586a8ea973e0dfa61c758612fcc529dc94ac2e30519f8b4f7b"
+      },
+      {
+        "file": "lib/libreoffice/soffice.data",
+        "originalFile": "wasm/soffice.data",
+        "originalSha256": "8f4e98aa67e108e161cecc7906d7ac0dd3941ef9347f999c3b9dbc049f165020",
+        "sha256": "8f4e98aa67e108e161cecc7906d7ac0dd3941ef9347f999c3b9dbc049f165020"
+      },
+      {
+        "file": "lib/libreoffice/soffice.worker.js",
+        "originalFile": "wasm/soffice.worker.js",
+        "originalSha256": "458bc142e7f837baf44a2d186a0b65b0a11ece760e5dab79ebca2789c9feeef5",
+        "sha256": "458bc142e7f837baf44a2d186a0b65b0a11ece760e5dab79ebca2789c9feeef5"
+      },
+      {
+        "file": "lib/libreoffice/browser.js",
+        "originalFile": "dist/browser.js",
+        "originalSha256": "5650066a959e9f8c80722830405afbc0879a0ab98a2f2684aeed75ecb80fd6bc",
+        "sha256": "5650066a959e9f8c80722830405afbc0879a0ab98a2f2684aeed75ecb80fd6bc"
+      },
+      {
+        "file": "lib/libreoffice/browser.worker.global.js",
+        "originalFile": "dist/browser.worker.global.js",
+        "originalSha256": "9401aff2213772d7114fe417e3f34eb359905ae3a4e94a735644d926d593e276",
+        "patch": {
+          "from": "a.ENV.SAL_LOG=\"+ALL\"",
+          "to": "a.ENV.SAL_LOG=\"-WARN\""
+        },
+        "sha256": "8ec9f1fc4100c8b1bc4cda0c78174dc41bd6f7f39eb5a90af605b465ab4c6575"
+      }
+    ]
+  }
 }
