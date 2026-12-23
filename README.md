@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/assets/pdedalo.png" alt="PDedalo" width="620"></p>
+<p align="center"><img src="docs/assets/banner.png" alt="PDedalo PDF: your PDFs stay on your device" width="860"></p>
 
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/fdgpgnndlkkhkehokopdeaflejkdhai"><img src="https://img.shields.io/badge/Available_in_the-Chrome_Web_Store-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Available in the Chrome Web Store"></a>
@@ -16,7 +16,7 @@ PDedalo is a Chrome extension for working with DOCX, PDF, JPG and PNG files **on
 
 **[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/fdgpgnndlkkhkehokopdeaflejkdhai)**
 
-<p align="center"><img src="docs/assets/screenshots/1-popup.jpg" alt="PDedalo menu with the eleven tools" width="760"></p>
+<p align="center"><img src="docs/assets/screenshots/1-herramientas.png" alt="PDedalo menu with the eleven tools" width="760"></p>
 
 ## Tools
 
@@ -40,12 +40,12 @@ Images fit onto A4 pages without cropping or changing their proportions. [Known 
 
 <table>
   <tr>
-    <td><img src="docs/assets/screenshots/2-organizar.jpg" alt="Organize pages: PDF loaded and ready to edit"></td>
-    <td><img src="docs/assets/screenshots/3-organizar-miniaturas.jpg" alt="Organize pages: thumbnails with move, rotate and delete buttons"></td>
+    <td><img src="docs/assets/screenshots/2-docx-a-pdf.png" alt="DOCX to PDF: document converted, with its preview and download button"></td>
+    <td><img src="docs/assets/screenshots/3-organizar-paginas.png" alt="Organize pages: six thumbnails and the bar to move, rotate and delete"></td>
   </tr>
   <tr>
-    <td><img src="docs/assets/screenshots/4-unir.jpg" alt="Merge PDFs: three files in output order"></td>
-    <td><img src="docs/assets/screenshots/5-imagenes.jpg" alt="Images to PDF: images in output order with thumbnails"></td>
+    <td><img src="docs/assets/screenshots/4-imagenes-a-pdf.png" alt="Images to PDF: three images in output order"></td>
+    <td><img src="docs/assets/screenshots/5-firma-visual.png" alt="Visual signature in the dark theme: drawn signature placed on a page"></td>
   </tr>
 </table>
 

@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/assets/pdedalo.png" alt="PDedalo" width="620"></p>
+<p align="center"><img src="docs/assets/banner.png" alt="PDedalo PDF: tus PDF se quedan en tu dispositivo" width="860"></p>
 
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/fdgpgnndlkkhkehokopdeaflejkdhai"><img src="https://img.shields.io/badge/Disponible_en-Chrome_Web_Store-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Disponible en Chrome Web Store"></a>
@@ -16,7 +16,7 @@ PDedalo es una extensión de Chrome para trabajar con archivos DOCX, PDF, JPG y 
 
 **[Instalar desde Chrome Web Store](https://chromewebstore.google.com/detail/fdgpgnndlkkhkehokopdeaflejkdhai)**
 
-<p align="center"><img src="docs/assets/screenshots/1-popup.jpg" alt="Menú de PDedalo con las once herramientas" width="760"></p>
+<p align="center"><img src="docs/assets/screenshots/1-herramientas.png" alt="Menú de PDedalo con las once herramientas" width="760"></p>
 
 ## Herramientas
 
@@ -40,12 +40,12 @@ Las imágenes se ajustan a páginas A4 sin recortes ni cambios de proporción. C
 
 <table>
   <tr>
-    <td><img src="docs/assets/screenshots/2-organizar.jpg" alt="Organizar páginas: PDF cargado y listo para editar"></td>
-    <td><img src="docs/assets/screenshots/3-organizar-miniaturas.jpg" alt="Organizar páginas: miniaturas con botones para subir, bajar, girar y eliminar"></td>
+    <td><img src="docs/assets/screenshots/2-docx-a-pdf.png" alt="DOCX a PDF: documento convertido, con su vista previa y el botón de descarga"></td>
+    <td><img src="docs/assets/screenshots/3-organizar-paginas.png" alt="Organizar páginas: seis miniaturas y la barra para mover, girar y eliminar"></td>
   </tr>
   <tr>
-    <td><img src="docs/assets/screenshots/4-unir.jpg" alt="Unir PDF: tres archivos en orden de salida"></td>
-    <td><img src="docs/assets/screenshots/5-imagenes.jpg" alt="Imágenes a PDF: imágenes en orden de salida con miniaturas"></td>
+    <td><img src="docs/assets/screenshots/4-imagenes-a-pdf.png" alt="Imágenes a PDF: tres imágenes en orden de salida"></td>
+    <td><img src="docs/assets/screenshots/5-firma-visual.png" alt="Firma visual en tema oscuro: firma dibujada y colocada en una página"></td>
   </tr>
 </table>
 
