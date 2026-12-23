@@ -1,7 +1,7 @@
-<p align="center"><img src="docs/assets/banner.png" alt="PDedalo PDF: your PDFs stay on your device" width="860"></p>
+<p align="center"><img src="docs/assets/pdedalo.png" alt="PDedalo" width="620"></p>
 
 <p align="center">
-  <a href="https://chromewebstore.google.com/detail/fdgpgnndlkkhkehokopdeaflejkdhai"><img src="https://img.shields.io/badge/Available_in_the-Chrome_Web_Store-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Available in the Chrome Web Store"></a>
+  <a href="https://chromewebstore.google.com/detail/fdgpgnndlkkhkehokopdeaflejkdihai"><img src="https://img.shields.io/badge/Available_in_the-Chrome_Web_Store-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Available in the Chrome Web Store"></a>
 </p>
 
 <p align="center">
@@ -14,7 +14,7 @@
 
 PDedalo is a Chrome extension for working with DOCX, PDF, JPG and PNG files **on your device**. All eleven tools are free and work offline, with no account and no usage limits.
 
-**[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/fdgpgnndlkkhkehokopdeaflejkdhai)**
+**[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/fdgpgnndlkkhkehokopdeaflejkdihai)**
 
 <p align="center"><img src="docs/assets/screenshots/1-herramientas.png" alt="PDedalo menu with the eleven tools" width="760"></p>
 
@@ -102,7 +102,7 @@ The runtime includes a reproducible JSZip derivative that rejects string callbac
 
 ## For contributors: manual installation
 
-> If you just want to use PDedalo, [install it from the Chrome Web Store](https://chromewebstore.google.com/detail/fdgpgnndlkkhkehokopdeaflejkdhai). This section is for anyone who wants to modify the code or test changes.
+> If you just want to use PDedalo, [install it from the Chrome Web Store](https://chromewebstore.google.com/detail/fdgpgnndlkkhkehokopdeaflejkdihai). This section is for anyone who wants to modify the code or test changes.
 
 Node.js is required for packaging scripts, but not to load an already prepared extension folder. From the project root:
 

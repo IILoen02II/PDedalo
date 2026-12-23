@@ -1,7 +1,7 @@
-<p align="center"><img src="docs/assets/banner.png" alt="PDedalo PDF: tus PDF se quedan en tu dispositivo" width="860"></p>
+<p align="center"><img src="docs/assets/pdedalo.png" alt="PDedalo" width="620"></p>
 
 <p align="center">
-  <a href="https://chromewebstore.google.com/detail/fdgpgnndlkkhkehokopdeaflejkdhai"><img src="https://img.shields.io/badge/Disponible_en-Chrome_Web_Store-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Disponible en Chrome Web Store"></a>
+  <a href="https://chromewebstore.google.com/detail/fdgpgnndlkkhkehokopdeaflejkdihai"><img src="https://img.shields.io/badge/Disponible_en-Chrome_Web_Store-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Disponible en Chrome Web Store"></a>
 </p>
 
 <p align="center">
@@ -14,7 +14,7 @@
 
 PDedalo es una extensión de Chrome para trabajar con archivos DOCX, PDF, JPG y PNG **en tu dispositivo**. Las once herramientas son gratuitas y funcionan sin conexión, sin cuenta y sin límites de uso.
 
-**[Instalar desde Chrome Web Store](https://chromewebstore.google.com/detail/fdgpgnndlkkhkehokopdeaflejkdhai)**
+**[Instalar desde Chrome Web Store](https://chromewebstore.google.com/detail/fdgpgnndlkkhkehokopdeaflejkdihai)**
 
 <p align="center"><img src="docs/assets/screenshots/1-herramientas.png" alt="Menú de PDedalo con las once herramientas" width="760"></p>
 
@@ -102,7 +102,7 @@ La ejecución incluye un derivado reproducible de JSZip que rechaza callbacks de
 
 ## Para colaboradores: instalación manual
 
-> Si solo quieres usar PDedalo, [instálalo desde Chrome Web Store](https://chromewebstore.google.com/detail/fdgpgnndlkkhkehokopdeaflejkdhai). Esta sección es para quien quiera modificar el código o probar cambios.
+> Si solo quieres usar PDedalo, [instálalo desde Chrome Web Store](https://chromewebstore.google.com/detail/fdgpgnndlkkhkehokopdeaflejkdihai). Esta sección es para quien quiera modificar el código o probar cambios.
 
 Los scripts de empaquetado requieren Node.js, pero cargar una carpeta ya preparada no lo necesita. Desde la raíz del proyecto:
 
